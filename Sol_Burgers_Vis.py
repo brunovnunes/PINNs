@@ -3,7 +3,7 @@
 ###################################################################
 
 import sys
-sys.path.insert(0, '../Solver_Bur_Vis/')
+sys.path.insert(0, './Solver_Bur_Vis/')
 
 import numpy as np
 import burgers_viscous_time_exact1 as BurVis

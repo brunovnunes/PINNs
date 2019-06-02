@@ -36,4 +36,8 @@ Linha 276 - (~/blob/master/Codes/Burgers_Same.py)
 
 2 - No trabalho do Raissi, é medido o comportamento futuro (no burguers é uma solução muito simples), seria possível aprender o tempo anterior?
 
- 
+ ------------------------------------------- 29 de Abril de 2019 ---------------------------------------- 
+
+1 - As diferenças entre os dados do Maziar e os gerados pelo Pyclaw começam em 0.000056 (para t = 0) e 
+terminam em 0.021 (para t = 1)
+

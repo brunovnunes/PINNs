@@ -4,6 +4,8 @@
 
 from clawpack import pyclaw
 from clawpack import riemann
+from numpy import savetxt
+from numpy import linspace
 
 class Advec:
     
@@ -67,6 +69,12 @@ class Advec:
 
         status = controller.run()
 
+        ## -- Salvando as informações do Grid
+        tempo = linspace(0, self.tf, self.frames)
+        eixo = linspace(-self.x0, self.x0, self.points)
+        savetxt('tempo.txt', tempo)
+        savetxt('eixo.txt', eixo)
+        ## - Final do programa	
         print(40*'#' + '\n' + 11*'-' + 'Solução Finalizada' + 11*'-' + '\n' + 40*'#')
 
 

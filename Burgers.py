@@ -258,7 +258,7 @@ if __name__ == "__main__":
     ax.set_ylim([-1.1,1.1])    
     ax.set_title('$t = 0.75$', fontsize = 10)
     
-    # savefig('./figures/Burgers')  
+    savefig('./figures/Burgers')  
     
 
 

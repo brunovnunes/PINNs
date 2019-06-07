@@ -24,7 +24,7 @@ class Reader:
     !!IMPORTANTE!! 
                    O reader lê os 5 primeiros valores,
                    que são apenas informações do solver
-                   excluir na hora de usar.
+                   excluir na hora de usar. 'x[:, 5:]'
                    
 
     """
@@ -46,7 +46,7 @@ class Reader:
         timetot =  linspace(0, self.time, self.frames + 1)
         
         if export:
-            name = 'Sol_Advec_frames-{}_time-{}.txt'.format(self.frames, self.time)
+            name = './Data/Sol_Advec_frames-{}_time-{}.txt'.format(self.frames, self.time)
             savetxt(name, x_i)
         else:
             pass

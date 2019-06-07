@@ -72,8 +72,8 @@ class Advec:
         ## -- Salvando as informações do Grid
         tempo = linspace(0, self.tf, self.frames)
         eixo = linspace(-self.x0, self.x0, self.points)
-        savetxt('tempo.txt', tempo)
-        savetxt('eixo.txt', eixo)
+        savetxt('./Data/tempo[0x{}].txt'.format(self.tf), tempo)
+        savetxt('./Data/eixo[{}x{}].txt'.format(-self.x0, self.x0), eixo)
         ## - Final do programa	
         print(40*'#' + '\n' + 11*'-' + 'Solução Finalizada' + 11*'-' + '\n' + 40*'#')
 

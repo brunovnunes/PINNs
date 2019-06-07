@@ -1,14 +1,15 @@
 ###################################################################
-################ Resolvendo Equação de Advecção ###################
+############# Resolvendo Burgers Sem Viscosidade #################
 ###################################################################
 
 from clawpack import pyclaw
 from clawpack import riemann
 
-class Advec:
     
+class Burgers:
+
     """
-    Resolve a eq. de Advecção e exporta os dados para a pasta _output.
+    Resolve a eq. de Burgers para o caso inviscido e exporta os dados para a pasta _output.
     
     Argumentos
     =========
@@ -28,14 +29,8 @@ class Advec:
         self.frames = frames
         self.points = points
     
-    
-    def Solve_Advec(self):
-        
-        solver = pyclaw.ClawSolver1D(riemann.advection_1D)
-
-        ## -- Condições de Contorno -- ##
-        solver.bc_lower[0] = pyclaw.BC.extrap
-        solver.bc_upper[0] = pyclaw.BC.extrap
+    def Solve_Burgers(self):
+        solver = pyclaw.ClawSolver1D(riemann.burgers_1D)
 
         ## -- Domínio -- ##
         domain = pyclaw.Domain([-self.x0], [self.x0], [self.points])
@@ -50,14 +45,13 @@ class Advec:
         from numpy import sin
         from numpy import pi
         state.q[0,:] = -sin((pi * xc)/8)
-        state.problem_data['u'] = 10.0 # Para definir se utiliza-se entropy fix (?)
+        state.problem_data['efix'] = False # Para definir se utiliza-se entropy fix (?)
 
         ## -- Iniciando o controlador da simulação -- ##
         controller = pyclaw.Controller()
-        controller.outdid = './Advec/'
         controller.solution = solution
         controller.solver = solver
-        controller.num_output_times = self.frames # número de quadros da simulação
+        controller.num_output_times = self.frames # número de frames da simulação
         controller.tfinal = self.tf # tempo total da simulação
 
         controller.write_aux_init = False
@@ -67,6 +61,9 @@ class Advec:
 
         status = controller.run()
 
-        print(40*'#' + '\n' + 11*'-' + 'Solução Finalizada' + 11*'-' + '\n' + 40*'#')
+        #pyclaw.fileio.ascii.write(solution, i, './Burgers') # Exportando para a pasta selecionada 
 
+        print(40*'#' + '\n' + 11*'-' + 'Solução Finalizada' + 11*'-' + '\n' + 40*'#')
+        return 
+    
 

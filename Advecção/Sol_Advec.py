@@ -52,7 +52,7 @@ class Advec:
         from numpy import sin
         from numpy import pi
         state.q[0,:] = -sin((pi * xc)/8)
-        state.problem_data['u'] = 10.0 # Para definir se utiliza-se entropy fix (?)
+        state.problem_data['u'] = 1.0 # Para definir se utiliza-se entropy fix (?)
 
         ## -- Iniciando o controlador da simulação -- ##
         controller = pyclaw.Controller()

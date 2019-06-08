@@ -61,8 +61,8 @@ class PhysicsInformedNN:
                 
         self.optimizer = tf.contrib.opt.ScipyOptimizerInterface(self.loss, 
                                                                 method = 'L-BFGS-B', 
-                                                                options = {'maxiter': 50000,
-                                                                           'maxfun': 50000,
+                                                                options = {'maxiter': 500,
+                                                                           'maxfun': 500,
                                                                            'maxcor': 50,
                                                                            'maxls': 50,
                                                                            'ftol' : 1.0 * np.finfo(float).eps})
@@ -145,10 +145,11 @@ if __name__ == "__main__":
     
     #data = np.loadtxt('Sol_BurgersVis_nu0.003183098861837907_nel100x256_hermite400.txt')
     
-    t = np.loadtxt('tempo.txt').flatten()[:,None]
-    x = np.loadtxt('eixo.txt').flatten()[:,None]
-    Exac = np.loadtxt('Sol_Advec_frames-256_time-1.txt')
-    Exact = Exac[:, 4:].T
+    t = np.loadtxt('./Data/tempo.txt').flatten()[:,None]
+    x = np.loadtxt('./Data/eixo.txt').flatten()[:,None]
+    Exac = np.loadtxt('./Data/Sol_Advec_frames-256_time-1.txt')
+    
+    Exact = Exac[:, 5:]
 
     X, T = np.meshgrid(x,t)
     
@@ -184,12 +185,12 @@ if __name__ == "__main__":
     
     u_pred, f_pred = model.predict(X_star)
             
-    error_u = np.linalg.norm(u_star-u_pred,2)/np.linalg.norm(u_star,2)
-    print('Error u: %e' % (error_u))                     
+    #error_u = np.linalg.norm(u_star-u_pred,2)/np.linalg.norm(u_star,2)
+    #print('Error u: %e' % (error_u))                     
 
     
     U_pred = griddata(X_star, u_pred.flatten(), (X, T), method='cubic')
-    Error = np.abs(Exact - U_pred)
+    #Error = np.abs(Exact - U_pred)
     
     
     ######################################################################

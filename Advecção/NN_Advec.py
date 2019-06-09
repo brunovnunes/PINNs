@@ -1,9 +1,8 @@
-"""
-@author: Maziar Raissi
-"""
 
 #import sys
 #sys.path.insert(0, '../../Utilities/')
+
+import ipdb
 
 import tensorflow as tf
 import numpy as np
@@ -61,8 +60,8 @@ class PhysicsInformedNN:
                 
         self.optimizer = tf.contrib.opt.ScipyOptimizerInterface(self.loss, 
                                                                 method = 'L-BFGS-B', 
-                                                                options = {'maxiter': 500,
-                                                                           'maxfun': 500,
+                                                                options = {'maxiter': 50000,
+                                                                           'maxfun': 50000,
                                                                            'maxcor': 50,
                                                                            'maxls': 50,
                                                                            'ftol' : 1.0 * np.finfo(float).eps})
@@ -143,17 +142,17 @@ if __name__ == "__main__":
     N_f = 10000
     layers = [2, 20, 20, 20, 20, 20, 20, 20, 20, 1]
    
-    t = np.loadtxt('./Data/tempo.txt').flatten()[:,None]
-    x = np.loadtxt('./Data/eixo.txt').flatten()[:,None]
-    Exac = np.loadtxt('./Data/Sol_Advec_frames-256_time-1.txt')
+    x = np.loadtxt('./Data/eixo[-10x10].txt').flatten()[:,None]
+    t = np.loadtxt('./Data/tempo[0x1].txt').flatten()[:,None]
+    Exac = np.loadtxt('./Data/Sol_Advec_frames-100_time-1.txt')
     
-    Exact = Exac[:, 5:]
+    Exact = Exac[:, 5:].T
 
     X, T = np.meshgrid(x,t)
     
     X_star = np.hstack((X.flatten()[:,None], T.flatten()[:,None]))
     u_star = Exact.flatten()[:,None]              
-
+    
     # Doman bounds
     lb = X_star.min(0)
     ub = X_star.max(0)    
@@ -194,7 +193,13 @@ if __name__ == "__main__":
     ######################################################################
     ############################# Plotting ###############################
     ######################################################################    
-    
+
+    # Usando o tamanho do Exact para pegar as mostras igualmente espaçadas do modelo
+    sample1 = int(Exact[1].size*0.25)
+    sample2 = int(Exact[1].size*0.50)
+    sample3 = int(Exact[1].size*0.75)
+
+
     fig, ax = newfig(1.0, 1.1)
     ax.axis('off')
     
@@ -213,22 +218,23 @@ if __name__ == "__main__":
     ax.plot(X_u_train[:,1], X_u_train[:,0], 'kx', label = 'Data (%d points)' % (u_train.shape[0]), markersize = 4, clip_on = False)
     
     line = np.linspace(x.min(), x.max(), 2)[:,None]
-    ax.plot(t[25]*np.ones((2,1)), line, 'w-', linewidth = 1)
-    ax.plot(t[50]*np.ones((2,1)), line, 'w-', linewidth = 1)
-    ax.plot(t[75]*np.ones((2,1)), line, 'w-', linewidth = 1)    
+    ax.plot(t[sample1]*np.ones((2,1)), line, 'w-', linewidth = 1)
+    ax.plot(t[sample2]*np.ones((2,1)), line, 'w-', linewidth = 1)
+    ax.plot(t[sample3]*np.ones((2,1)), line, 'w-', linewidth = 1)    
     
     ax.set_xlabel('$t$')
     ax.set_ylabel('$x$')
     ax.legend(frameon=False, loc = 'best')
     ax.set_title('$u(t,x)$', fontsize = 10)
     
-    ####### Row 1: u(t,x) slices ##################    
+    ####### Row 1: u(t,x) slices ################## 
+         
     gs1 = gridspec.GridSpec(1, 3)
     gs1.update(top=1-1/3, bottom=0, left=0.1, right=0.9, wspace=0.5)
     
     ax = plt.subplot(gs1[0, 0])
-    ax.plot(x,Exact[64,:], 'b-', linewidth = 2, label = 'Exact')       
-    ax.plot(x,U_pred[64,:], 'r--', linewidth = 2, label = 'Prediction')
+    ax.plot(x,Exact[sample1,:], 'b-', linewidth = 2, label = 'Exact')       
+    ax.plot(x,U_pred[sample1,:], 'r--', linewidth = 2, label = 'Prediction')
     ax.set_xlabel('$x$')
     ax.set_ylabel('$u(t,x)$')    
     ax.set_title('$t = 0.25$', fontsize = 10)
@@ -237,8 +243,8 @@ if __name__ == "__main__":
     ax.set_ylim([-1.1,1.1])
     
     ax = plt.subplot(gs1[0, 1])
-    ax.plot(x,Exact[128,:], 'b-', linewidth = 2, label = 'Exact')       
-    ax.plot(x,U_pred[128,:], 'r--', linewidth = 2, label = 'Prediction')
+    ax.plot(x,Exact[sample2,:], 'b-', linewidth = 2, label = 'Exact')       
+    ax.plot(x,U_pred[sample2,:], 'r--', linewidth = 2, label = 'Prediction')
     ax.set_xlabel('$x$')
     ax.set_ylabel('$u(t,x)$')
     ax.axis('square')
@@ -248,8 +254,8 @@ if __name__ == "__main__":
     ax.legend(loc='upper center', bbox_to_anchor=(0.5, -0.35), ncol=5, frameon=False)
     
     ax = plt.subplot(gs1[0, 2])
-    ax.plot(x,Exact[192,:], 'b-', linewidth = 2, label = 'Exact')       
-    ax.plot(x,U_pred[192,:], 'r--', linewidth = 2, label = 'Prediction')
+    ax.plot(x,Exact[sample3,:], 'b-', linewidth = 2, label = 'Exact')       
+    ax.plot(x,U_pred[sample3,:], 'r--', linewidth = 2, label = 'Prediction')
     ax.set_xlabel('$x$')
     ax.set_ylabel('$u(t,x)$')
     ax.axis('square')
@@ -257,7 +263,7 @@ if __name__ == "__main__":
     ax.set_ylim([-1.1,1.1])    
     ax.set_title('$t = 0.75$', fontsize = 10)
     
-    savefig('./Figures/adveccao')  
+    savefig('./Figures/AdveccaoGeradaPelaNN_50000iteracoes')  
     
 
 

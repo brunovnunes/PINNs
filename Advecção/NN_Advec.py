@@ -16,8 +16,8 @@ import time
 import matplotlib.gridspec as gridspec
 from mpl_toolkits.axes_grid1 import make_axes_locatable
 
-np.random.seed(1234)
-tf.set_random_seed(1234)
+#np.random.seed(1234)
+#tf.set_random_seed(1234)
 
 class PhysicsInformedNN:
     # Initialize the class
@@ -135,7 +135,7 @@ class PhysicsInformedNN:
     
 if __name__ == "__main__": 
      
-    nu = 1.0
+    vu = 1.0
     noise = 0.0        
 
     N_u = 100
@@ -173,7 +173,7 @@ if __name__ == "__main__":
     X_u_train = X_u_train[idx, :]
     u_train = u_train[idx,:]
         
-    model = PhysicsInformedNN(X_u_train, u_train, X_f_train, layers, lb, ub, nu)
+    model = PhysicsInformedNN(X_u_train, u_train, X_f_train, layers, lb, ub, vu)
     
     start_time = time.time()                
     model.train()
@@ -187,7 +187,7 @@ if __name__ == "__main__":
 
     
     U_pred = griddata(X_star, u_pred.flatten(), (X, T), method='cubic')
-    #Error = np.abs(Exact - U_pred)
+    Error = np.abs(Exact - U_pred)
     
     
     ######################################################################

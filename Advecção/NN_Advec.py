@@ -144,7 +144,7 @@ if __name__ == "__main__":
     t = np.loadtxt('./Data/tempo[0x1].txt').flatten()[:,None]
     Exac = np.loadtxt('./Data/Sol_Advec_frames-100_time-1.txt')
     
-    Exact = Exac[:, 5:].T
+    Exact = Exac[:, 5:]
 
     X, T = np.meshgrid(x,t)
     
@@ -185,7 +185,7 @@ if __name__ == "__main__":
 
     
     U_pred = griddata(X_star, u_pred.flatten(), (X, T), method='cubic')
-    Error = np.abs(Exact - U_pred)
+    #Error = np.abs(Exact - U_pred)
     
     
     ######################################################################
@@ -260,9 +260,25 @@ if __name__ == "__main__":
     ax.set_xlim([-1.1,1.1])
     ax.set_ylim([-1.1,1.1])    
     ax.set_title('$t = 0.75$', fontsize = 10)
-    
-    savefig('./Figures/AdveccaoGeradaPelaNN_50000iteracoes')  
-    
 
+   
+    savefig('./Figures/Adveccao_Treino-{:.0f}s'.format(elapsed))  
+
+    plt.figure(5)
+    plt.imshow(U_pred.T, interpolation='nearest', cmap='rainbow', extent=[t.min(), t.max(), x.min(), x.max()], origin='lower', aspect='auto')
+    plt.colorbar()
+    plt.savefig('./Figures/PreditosPelaNN_Treino{:.0f}s.png'.format(elapsed), dpi=600)
+    
+    plt.figure(6)
+    plt.imshow(Exact.T, interpolation='nearest', cmap='rainbow', extent=[t.min(), t.max(), x.min(), x.max()], origin='lower', aspect='auto')
+    plt.colorbar()
+    plt.savefig('./Figures/Exato_Treino{:.0f}s.png'.format(elapsed), dpi=600)
+
+    plt.figure(7)
+    plt.imshow(U_pred.T - Exact[:100,:].T, interpolation='nearest', cmap='seismic', extent=[t.min(), t.max(), x.min(), x.max()], origin='lower', aspect='auto')
+    plt.colorbar()
+    plt.savefig('./Figures/Diferenca_NN-Exato_Treino{:.0f}s.png'.format(elapsed),dpi=600)
+    
+    print('Terminado')
 
 

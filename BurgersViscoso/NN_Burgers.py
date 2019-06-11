@@ -136,7 +136,7 @@ class PhysicsInformedNN:
         return u_star, f_star
     
 if __name__ == "__main__": 
-     
+
     nu = 0.01/np.pi
     noise = 0.0        
 
@@ -144,12 +144,17 @@ if __name__ == "__main__":
     N_f = 10000
     layers = [2, 20, 20, 20, 20, 20, 20, 20, 20, 1]
     
-    data = np.loadtxt('Sol_BurgersVis_nu0.003183098861837907_nel100x256_hermite400.txt')
+    #data = np.loadtxt('./Data/Sol_BurgersVis_nu0.003183098861837907_nel100x256_hermite400.txt')
     
-    t = np.loadtxt('tempo.txt').flatten()[:,None]
-    x = np.loadtxt('eixo.txt').flatten()[:,None]
-    Exact = np.loadtxt('Sol_BurgersVis_nu0.003183098861837907_nel100x256_hermite400.txt').T
+    t = np.loadtxt('./Data/tempo.txt').flatten()[:,None]
+    x = np.loadtxt('./Data/eixo.txt').flatten()[:,None]
+    Exact = np.loadtxt('./Data/Sol_BurgersVis_nu0.003183098861837907_nel100x256_hermite400.txt').T
     
+
+    sample1 = int(Exact[:,1].size*0.25)
+    sample2 = int(Exact[:,1].size*0.50)
+    sample3 = int(Exact[:,1].size*0.75)
+
     X, T = np.meshgrid(x,t)
     
     X_star = np.hstack((X.flatten()[:,None], T.flatten()[:,None]))
@@ -195,10 +200,6 @@ if __name__ == "__main__":
     ######################################################################
     ############################# Plotting ###############################
     ######################################################################    
-    
-    sample1 = int(Exact[1].size*0.25)
-    sample2 = int(Exact[1].size*0.50)
-    sample3 = int(Exact[1].size*0.75)
     
     fig, ax = newfig(1.0, 1.1)
     ax.axis('off')
@@ -262,7 +263,7 @@ if __name__ == "__main__":
     ax.set_ylim([-1.1,1.1])    
     ax.set_title('$t = 0.75$', fontsize = 10)
     
-    savefig('../Figures/Burgers{:.0f}'.format(elapsed))  
+    savefig('./Figures/Burgers{:.0f}'.format(elapsed))  
 
 ###################################################################
 ################## Salvando as figuras separadas ##################
@@ -279,7 +280,7 @@ if __name__ == "__main__":
     plt.savefig('./Figures/Exato_Treino{:.0f}s.png'.format(elapsed), dpi=600)
 
     plt.figure(7)
-    plt.imshow(np.abs(U_pred.T - Exact[:100,:].T), interpolation='nearest', cmap='seismic', extent=[t.min(), t.max(), x.min(), x.max()], origin='lower', aspect='auto')
+    plt.imshow(np.abs(U_pred.T - Exact.T), interpolation='nearest', cmap='seismic', extent=[t.min(), t.max(), x.min(), x.max()], origin='lower', aspect='auto')
     plt.colorbar()
     plt.savefig('./Figures/Diferenca_absoluta_NN-Exato_Treino{:.0f}s.png'.format(elapsed),dpi=600)
     

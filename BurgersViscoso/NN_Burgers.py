@@ -17,8 +17,8 @@ import time
 import matplotlib.gridspec as gridspec
 from mpl_toolkits.axes_grid1 import make_axes_locatable
 
-np.random.seed(1234)
-tf.set_random_seed(1234)
+#np.random.seed(1234)
+#tf.set_random_seed(1234)
 
 class PhysicsInformedNN:
     # Initialize the class
@@ -196,6 +196,10 @@ if __name__ == "__main__":
     ############################# Plotting ###############################
     ######################################################################    
     
+    sample1 = int(Exact[1].size*0.25)
+    sample2 = int(Exact[1].size*0.50)
+    sample3 = int(Exact[1].size*0.75)
+    
     fig, ax = newfig(1.0, 1.1)
     ax.axis('off')
     
@@ -214,9 +218,9 @@ if __name__ == "__main__":
     ax.plot(X_u_train[:,1], X_u_train[:,0], 'kx', label = 'Data (%d points)' % (u_train.shape[0]), markersize = 4, clip_on = False)
     
     line = np.linspace(x.min(), x.max(), 2)[:,None]
-    ax.plot(t[25]*np.ones((2,1)), line, 'w-', linewidth = 1)
-    ax.plot(t[50]*np.ones((2,1)), line, 'w-', linewidth = 1)
-    ax.plot(t[75]*np.ones((2,1)), line, 'w-', linewidth = 1)    
+    ax.plot(t[sample1]*np.ones((2,1)), line, 'w-', linewidth = 1)
+    ax.plot(t[sample2]*np.ones((2,1)), line, 'w-', linewidth = 1)
+    ax.plot(t[sample3]*np.ones((2,1)), line, 'w-', linewidth = 1)    
     
     ax.set_xlabel('$t$')
     ax.set_ylabel('$x$')
@@ -228,8 +232,8 @@ if __name__ == "__main__":
     gs1.update(top=1-1/3, bottom=0, left=0.1, right=0.9, wspace=0.5)
     
     ax = plt.subplot(gs1[0, 0])
-    ax.plot(x,Exact[64,:], 'b-', linewidth = 2, label = 'Exact')       
-    ax.plot(x,U_pred[64,:], 'r--', linewidth = 2, label = 'Prediction')
+    ax.plot(x,Exact[sample1,:], 'b-', linewidth = 2, label = 'Exact')       
+    ax.plot(x,U_pred[sample1,:], 'r--', linewidth = 2, label = 'Prediction')
     ax.set_xlabel('$x$')
     ax.set_ylabel('$u(t,x)$')    
     ax.set_title('$t = 0.25$', fontsize = 10)
@@ -238,8 +242,8 @@ if __name__ == "__main__":
     ax.set_ylim([-1.1,1.1])
     
     ax = plt.subplot(gs1[0, 1])
-    ax.plot(x,Exact[128,:], 'b-', linewidth = 2, label = 'Exact')       
-    ax.plot(x,U_pred[128,:], 'r--', linewidth = 2, label = 'Prediction')
+    ax.plot(x,Exact[sample2,:], 'b-', linewidth = 2, label = 'Exact')       
+    ax.plot(x,U_pred[sample2,:], 'r--', linewidth = 2, label = 'Prediction')
     ax.set_xlabel('$x$')
     ax.set_ylabel('$u(t,x)$')
     ax.axis('square')
@@ -249,8 +253,8 @@ if __name__ == "__main__":
     ax.legend(loc='upper center', bbox_to_anchor=(0.5, -0.35), ncol=5, frameon=False)
     
     ax = plt.subplot(gs1[0, 2])
-    ax.plot(x,Exact[192,:], 'b-', linewidth = 2, label = 'Exact')       
-    ax.plot(x,U_pred[192,:], 'r--', linewidth = 2, label = 'Prediction')
+    ax.plot(x,Exact[sample3,:], 'b-', linewidth = 2, label = 'Exact')       
+    ax.plot(x,U_pred[sample3,:], 'r--', linewidth = 2, label = 'Prediction')
     ax.set_xlabel('$x$')
     ax.set_ylabel('$u(t,x)$')
     ax.axis('square')
@@ -258,8 +262,28 @@ if __name__ == "__main__":
     ax.set_ylim([-1.1,1.1])    
     ax.set_title('$t = 0.75$', fontsize = 10)
     
-    savefig('../figures/Burgers_Bruno_pontos_espalhados_nel100X256_hermite400_nu0.00318')  
+    savefig('../Figures/Burgers{:.0f}'.format(elapsed))  
+
+###################################################################
+################## Salvando as figuras separadas ##################
+###################################################################
+
+    plt.figure(4)
+    plt.imshow(U_pred.T, interpolation='nearest', cmap='rainbow', extent=[t.min(), t.max(), x.min(), x.max()], origin='lower', aspect='auto')
+    plt.colorbar()
+    plt.savefig('./Figures/PreditosPelaNN_Treino{:.0f}s.png'.format(elapsed), dpi=600)
     
+    plt.figure(6)
+    plt.imshow(Exact.T, interpolation='nearest', cmap='rainbow', extent=[t.min(), t.max(), x.min(), x.max()], origin='lower', aspect='auto')
+    plt.colorbar()
+    plt.savefig('./Figures/Exato_Treino{:.0f}s.png'.format(elapsed), dpi=600)
+
+    plt.figure(7)
+    plt.imshow(np.abs(U_pred.T - Exact[:100,:].T), interpolation='nearest', cmap='seismic', extent=[t.min(), t.max(), x.min(), x.max()], origin='lower', aspect='auto')
+    plt.colorbar()
+    plt.savefig('./Figures/Diferenca_absoluta_NN-Exato_Treino{:.0f}s.png'.format(elapsed),dpi=600)
+    
+    print('Terminado')
 
 
 

@@ -14,8 +14,8 @@ import time
 import matplotlib.gridspec as gridspec
 from mpl_toolkits.axes_grid1 import make_axes_locatable
 
-#np.random.seed(1234)
-#tf.set_random_seed(1234)
+np.random.seed(1234)
+tf.set_random_seed(1234)
 
 class PhysicsInformedNN:
     # Initialize the class
@@ -140,9 +140,9 @@ if __name__ == "__main__":
     N_f = 10000
     layers = [2, 20, 20, 20, 20, 20, 20, 20, 20, 1]
    
-    x = np.loadtxt('./Data/eixo[-10x10].txt').flatten()[:,None]
+    x = np.loadtxt('./Data/eixo[-1x1].txt').flatten()[:,None]
     t = np.loadtxt('./Data/tempo[0x1].txt').flatten()[:,None]
-    Exac = np.loadtxt('./Data/Sol_Advec_frames-100_time-1.txt')
+    Exac = np.loadtxt('./Data/Sol_Advec_frames-99_time-1.txt')
     
     Exact = Exac[:, 5:]
 
@@ -162,7 +162,9 @@ if __name__ == "__main__":
     xx3 = np.hstack((X[:,-1:], T[:,-1:]))
     uu3 = Exact[:,-1:]
     
-    X_u_train = np.vstack([xx1, xx2, xx3])
+    X_u_train = np.vstack([xx1, xx2, xx3]) ## Nesta linha estamos definindo quais serão os pontos
+    #dos dados fornecidos, os quais utilizaremos no treinamento da rede neural. Temos  300 dados,
+    #sendo alguns de t=0, e alguns de x[-10,10].
     X_f_train = lb + (ub-lb)*lhs(2, N_f)
     X_f_train = np.vstack((X_f_train, X_u_train))
     u_train = np.vstack([uu1, uu2, uu3])
@@ -180,14 +182,20 @@ if __name__ == "__main__":
     
     u_pred, f_pred = model.predict(X_star)
             
-    #error_u = np.linalg.norm(u_star-u_pred,2)/np.linalg.norm(u_star,2)
-    #print('Error u: %e' % (error_u))                     
+    error_u = np.linalg.norm(u_star-u_pred,2)/np.linalg.norm(u_star,2)
+    print('Error u: %e' % (error_u))                     
 
     
     U_pred = griddata(X_star, u_pred.flatten(), (X, T), method='cubic')
-    #Error = np.abs(Exact - U_pred)
-    
-    
+    Error = np.abs(Exact - U_pred)
+
+    ######################################################################
+    ########################## Saving Results ############################
+    ###################################################################### 
+    np.savetxt('./Data/DadosPreditosPelaNN_Treino-{:.1f}s'.format(elapsed), U_pred)
+    np.savetxt('./Data/DadosQueAlimentaramANN_Treino-{:.1f}s'.format(elapsed), Exact)
+
+
     ######################################################################
     ############################# Plotting ###############################
     ######################################################################    
@@ -229,7 +237,7 @@ if __name__ == "__main__":
          
     gs1 = gridspec.GridSpec(1, 3)
     gs1.update(top=1-1/3, bottom=0, left=0.1, right=0.9, wspace=0.5)
-    
+
     ax = plt.subplot(gs1[0, 0])
     ax.plot(x,Exact[sample1,:], 'b-', linewidth = 2, label = 'Exact')       
     ax.plot(x,U_pred[sample1,:], 'r--', linewidth = 2, label = 'Prediction')
@@ -275,8 +283,8 @@ if __name__ == "__main__":
     plt.savefig('./Figures/Exato_Treino{:.0f}s.png'.format(elapsed), dpi=600)
 
     plt.figure(7)
-    plt.imshow(np.abs(U_pred.T - Exact[:100,:].T), interpolation='nearest', cmap='seismic', extent=[t.min(), t.max(), x.min(), x.max()], origin='lower', aspect='auto')
-    plt.colorbar()
+    plt.imshow(np.abs(U_pred.T - Exact.T), interpolation='nearest', cmap='seismic', extent=[t.min(), t.max(), x.min(), x.max()], origin='lower', aspect='auto')
+    plt.colorbar() ####               ^ Aqui que tirei [:100,:] por esperança de não ter problema de dim.
     plt.savefig('./Figures/Diferenca_absoluta_NN-Exato_Treino{:.0f}s.png'.format(elapsed),dpi=600)
     
     print('Terminado')

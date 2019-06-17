@@ -6,6 +6,8 @@ from clawpack import pyclaw
 from clawpack import riemann
 from numpy import savetxt
 from numpy import linspace
+from numpy import sin
+from numpy import pi
 
 class Advec:
     
@@ -49,9 +51,8 @@ class Advec:
         xc = state.grid.p_centers[0]
 
         ## -- Condições iniciais -- ##
-        from numpy import sin
-        from numpy import pi
-        state.q[0,:] = -sin((pi * xc)/8)
+
+        state.q[0,:] = -sin(pi * xc)
         state.problem_data['u'] = 1.0 # Para definir se utiliza-se entropy fix (?)
 
         ## -- Iniciando o controlador da simulação -- ##

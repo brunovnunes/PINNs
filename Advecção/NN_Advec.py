@@ -14,8 +14,8 @@ import time
 import matplotlib.gridspec as gridspec
 from mpl_toolkits.axes_grid1 import make_axes_locatable
 
-np.random.seed(1234)
-tf.set_random_seed(1234)
+#np.random.seed(1234)
+#tf.set_random_seed(1234)
 
 class PhysicsInformedNN:
     # Initialize the class
@@ -182,12 +182,12 @@ if __name__ == "__main__":
     
     u_pred, f_pred = model.predict(X_star)
             
-    error_u = np.linalg.norm(u_star-u_pred,2)/np.linalg.norm(u_star,2)
-    print('Error u: %e' % (error_u))                     
+    #error_u = np.linalg.norm(u_star-u_pred,2)/np.linalg.norm(u_star,2)
+    #print('Error u: %e' % (error_u))                     
 
     
     U_pred = griddata(X_star, u_pred.flatten(), (X, T), method='cubic')
-    Error = np.abs(Exact - U_pred)
+    #Error = np.abs(Exact - U_pred)
 
     ######################################################################
     ########################## Saving Results ############################
@@ -201,9 +201,9 @@ if __name__ == "__main__":
     ######################################################################    
 
     # Usando o tamanho do Exact para pegar as mostras igualmente espaçadas do modelo
-    sample1 = int(Exact[1].size*0.25)
-    sample2 = int(Exact[1].size*0.50)
-    sample3 = int(Exact[1].size*0.75)
+    sample1 = int(Exact.T.shape[1]*0.25)
+    sample2 = int(Exact.T.shape[1]*0.50)
+    sample3 = int(Exact.T.shape[1]*0.75)
 
 
     fig, ax = newfig(1.0, 1.1)
@@ -245,8 +245,8 @@ if __name__ == "__main__":
     ax.set_ylabel('$u(t,x)$')    
     ax.set_title('$t = 0.25$', fontsize = 10)
     ax.axis('square')
-    ax.set_xlim([-10,10])
-    ax.set_ylim([-10,10])
+    ax.set_xlim([-1.1,1.1])
+    ax.set_ylim([-1.1,1.1])
     
     ax = plt.subplot(gs1[0, 1])
     ax.plot(x,Exact[sample2,:], 'b-', linewidth = 2, label = 'Exact')       
@@ -254,8 +254,8 @@ if __name__ == "__main__":
     ax.set_xlabel('$x$')
     ax.set_ylabel('$u(t,x)$')
     ax.axis('square')
-    ax.set_xlim([-10,10])
-    ax.set_ylim([-10,10])
+    ax.set_xlim([-1.1,1.1])
+    ax.set_ylim([-1.1,1.1])
     ax.set_title('$t = 0.50$', fontsize = 10)
     ax.legend(loc='upper center', bbox_to_anchor=(0.5, -0.35), ncol=5, frameon=False)
     
@@ -265,8 +265,8 @@ if __name__ == "__main__":
     ax.set_xlabel('$x$')
     ax.set_ylabel('$u(t,x)$')
     ax.axis('square')
-    ax.set_xlim([-10,10])
-    ax.set_ylim([-10,10])    
+    ax.set_xlim([-1.1,1.1])
+    ax.set_ylim([-1.1,1.1])    
     ax.set_title('$t = 0.75$', fontsize = 10)
 
    
@@ -283,7 +283,7 @@ if __name__ == "__main__":
     plt.savefig('./Figures/Exato_Treino{:.0f}s.png'.format(elapsed), dpi=600)
 
     plt.figure(7)
-    plt.imshow(np.abs(U_pred.T - Exact.T), interpolation='nearest', cmap='seismic', extent=[t.min(), t.max(), x.min(), x.max()], origin='lower', aspect='auto')
+    plt.imshow(np.abs(U_pred.T - Exact[:99, :].T), interpolation='nearest', cmap='seismic', extent=[t.min(), t.max(), x.min(), x.max()], origin='lower', aspect='auto')
     plt.colorbar() ####               ^ Aqui que tirei [:100,:] por esperança de não ter problema de dim.
     plt.savefig('./Figures/Diferenca_absoluta_NN-Exato_Treino{:.0f}s.png'.format(elapsed),dpi=600)
     

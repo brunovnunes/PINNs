@@ -194,8 +194,14 @@ if __name__ == "__main__":
 
     
     U_pred = griddata(X_star, u_pred.flatten(), (X, T), method='cubic')
-    Error = np.abs(Exact - U_pred)
     
+    Error = np.abs(Exact - U_pred)
+    ######################################################################
+    ########################## Saving Results ############################
+    ###################################################################### 
+    np.savetxt('./Data/DadosPreditosPelaNN_Treino-{:.1f}s'.format(elapsed), U_pred)
+    np.savetxt('./Data/DadosQueAlimentaramANN_Treino-{:.1f}s'.format(elapsed), Exact)
+
     
     ######################################################################
     ############################# Plotting ###############################

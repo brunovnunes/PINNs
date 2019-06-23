@@ -17,8 +17,8 @@ import time
 import matplotlib.gridspec as gridspec
 from mpl_toolkits.axes_grid1 import make_axes_locatable
 
-#np.random.seed(1234)
-#tf.set_random_seed(1234)
+np.random.seed(1234)
+tf.set_random_seed(1234)
 
 class PhysicsInformedNN:
     # Initialize the class
@@ -279,6 +279,11 @@ if __name__ == "__main__":
     plt.imshow(U_pred.T, interpolation='nearest', cmap='rainbow', extent=[t.min(), t.max(), x.min(), x.max()], origin='lower', aspect='auto')
     plt.colorbar()
     plt.savefig('./Figures/PreditosPelaNN_Treino{:.0f}s.png'.format(elapsed), dpi=600)
+
+    plt.figure(5)
+    plt.imshow(U_pred, interpolation='nearest', cmap='rainbow', extent=[t.min(), t.max(), x.min(), x.max()], origin='lower', aspect='auto')
+    plt.colorbar()
+    plt.savefig('./Figures/PreditosPelaNN_Treino_naoT{:.0f}s.png'.format(elapsed), dpi=600)
     
     plt.figure(6)
     plt.imshow(Exact.T, interpolation='nearest', cmap='rainbow', extent=[t.min(), t.max(), x.min(), x.max()], origin='lower', aspect='auto')
@@ -286,9 +291,14 @@ if __name__ == "__main__":
     plt.savefig('./Figures/Exato_Treino{:.0f}s.png'.format(elapsed), dpi=600)
 
     plt.figure(7)
-    plt.imshow(np.abs(U_pred.T - Exact.T), interpolation='nearest', cmap='seismic', extent=[t.min(), t.max(), x.min(), x.max()], origin='lower', aspect='auto')
+    plt.imshow(Exact, interpolation='nearest', cmap='rainbow', extent=[t.min(), t.max(), x.min(), x.max()], origin='lower', aspect='auto')
     plt.colorbar()
-    plt.savefig('./Figures/Diferenca_absoluta_NN-Exato_Treino{:.0f}s.png'.format(elapsed),dpi=600)
+    plt.savefig('./Figures/Exato_Treino_naoT{:.0f}s.png'.format(elapsed), dpi=600)
+
+#    plt.figure(7)
+#    plt.imshow(np.abs(U_pred.T - Exact.T), interpolation='nearest', cmap='seismic', extent=[t.min(), t.max(), x.min(), x.max()], origin='lower', aspect='auto')
+#    plt.colorbar()
+#    plt.savefig('./Figures/Diferenca_absoluta_NN-Exato_Treino{:.0f}s.png'.format(elapsed),dpi=600)
     
     print('Terminado')
 

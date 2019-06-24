@@ -55,8 +55,11 @@ def savefig(filename, crop = True):
         plt.savefig('{}.png'.format(filename), bbox_inches='tight', pad_inches=0, dpi = 300)
     else:
 #        plt.savefig('{}.pgf'.format(filename))
-        plt.savefig('{}.pdf'.format(filename))
+        plt.savefig('{}.png'.format(filename))
+#        plt.savefig('{}.pdf'.format(filename))
 #        plt.savefig('{}.eps'.format(filename))
+
+
 
 ## Simple plot
 #fig, ax  = newfig(1.0)

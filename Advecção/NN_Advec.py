@@ -14,8 +14,8 @@ import time
 import matplotlib.gridspec as gridspec
 from mpl_toolkits.axes_grid1 import make_axes_locatable
 
-#np.random.seed(1234)
-#tf.set_random_seed(1234)
+np.random.seed(1234)
+tf.set_random_seed(1234)
 
 class PhysicsInformedNN:
     # Initialize the class
@@ -141,7 +141,7 @@ if __name__ == "__main__":
     layers = [2, 20, 20, 20, 20, 20, 20, 20, 20, 1]
    
     x = np.loadtxt('./Data/eixo[-1x1].txt').flatten()[:,None]
-    t = np.loadtxt('./Data/tempo[0x1].txt').flatten()[:,None]
+    t = np.loadtxt('./Data/tempo_tf1.txt').flatten()[:,None]
     Exac = np.loadtxt('./Data/Sol_Advec_frames-99_time-1.txt')
     
     Exact = Exac[:, 5:]
@@ -182,18 +182,18 @@ if __name__ == "__main__":
     
     u_pred, f_pred = model.predict(X_star)
             
-    #error_u = np.linalg.norm(u_star-u_pred,2)/np.linalg.norm(u_star,2)
-    #print('Error u: %e' % (error_u))                     
+    error_u = np.linalg.norm(u_star-u_pred,2)/np.linalg.norm(u_star,2)
+    print('Error u: %e' % (error_u))                     
 
     
     U_pred = griddata(X_star, u_pred.flatten(), (X, T), method='cubic')
-    #Error = np.abs(Exact - U_pred)
+    Error = np.abs(Exact - U_pred)
 
     ######################################################################
     ########################## Saving Results ############################
     ###################################################################### 
-    np.savetxt('./Data/DadosPreditosPelaNN_Treino-{:.1f}s'.format(elapsed), U_pred)
-    np.savetxt('./Data/DadosQueAlimentaramANN_Treino-{:.1f}s'.format(elapsed), Exact)
+    np.savetxt('./Data/NN_Export/DadosPreditos_Treino-{:.1f}s.txt'.format(elapsed), U_pred)
+    np.savetxt('./Data/NN_Export/DadosExatos_Treino-{:.1f}s.txt'.format(elapsed), Exact)
 
 
     ######################################################################
@@ -270,22 +270,22 @@ if __name__ == "__main__":
     ax.set_title('$t = 0.75$', fontsize = 10)
 
    
-    savefig('./Figures/Adveccao_Treino-{:.0f}s'.format(elapsed))  
+    savefig('./Figures/Adveccao_Treino-{:.1f}s'.format(elapsed))  
 
-    plt.figure(5)
-    plt.imshow(U_pred.T, interpolation='nearest', cmap='rainbow', extent=[t.min(), t.max(), x.min(), x.max()], origin='lower', aspect='auto')
-    plt.colorbar()
-    plt.savefig('./Figures/PreditosPelaNN_Treino{:.0f}s.png'.format(elapsed), dpi=600)
+    #plt.figure(5)
+    #plt.imshow(U_pred.T, interpolation='nearest', cmap='rainbow', extent=[t.min(), t.max(), x.min(), x.max()], origin='lower', aspect='auto')
+    #plt.colorbar()
+    #plt.savefig('./Figures/Preditos_Treino{:.1f}s.png'.format(elapsed), dpi=300)
     
-    plt.figure(6)
-    plt.imshow(Exact.T, interpolation='nearest', cmap='rainbow', extent=[t.min(), t.max(), x.min(), x.max()], origin='lower', aspect='auto')
-    plt.colorbar()
-    plt.savefig('./Figures/Exato_Treino{:.0f}s.png'.format(elapsed), dpi=600)
+    #plt.figure(6)
+    #plt.imshow(Exact.T, interpolation='nearest', cmap='rainbow', extent=[t.min(), t.max(), x.min(), x.max()], origin='lower', aspect='auto')
+    #plt.colorbar()
+    #plt.savefig('./Figures/Exato_Treino{:.1f}s.png'.format(elapsed), dpi=300)
 
     plt.figure(7)
-    plt.imshow(np.abs(U_pred.T - Exact[:99, :].T), interpolation='nearest', cmap='seismic', extent=[t.min(), t.max(), x.min(), x.max()], origin='lower', aspect='auto')
-    plt.colorbar() ####               ^ Aqui que tirei [:100,:] por esperança de não ter problema de dim.
-    plt.savefig('./Figures/Diferenca_absoluta_NN-Exato_Treino{:.0f}s.png'.format(elapsed),dpi=600)
+    plt.imshow(np.abs(U_pred.T - Exact.T), interpolation='nearest', cmap='seismic', extent=[t.min(), t.max(), x.min(), x.max()], origin='lower', aspect='auto')
+    plt.colorbar()
+    plt.savefig('./Figures/AbsDiff_NN-Exato_Treino{:.1f}s.png'.format(elapsed),dpi=300)
     
     print('Terminado')
 

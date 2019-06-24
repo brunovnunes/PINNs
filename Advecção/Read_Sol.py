@@ -19,7 +19,7 @@ class Reader:
             Tempo final da simulação.
         PATH : string, optional
             Destino onde estão salvas as soluções.
-            Padrão é './_output/fort.q'
+            Padrão é './_output/fort.'
     
     !!IMPORTANTE!! 
                    O reader lê os 5 primeiros valores,
@@ -28,7 +28,7 @@ class Reader:
                    
 
     """
-    def __init__ (self, frames, time = 10.0, PATH = './_output/fort.q'):
+    def __init__ (self, frames, time = 10.0, PATH = './_output/fort.'):
         self.frames = frames
         self.PATH = PATH
         self.time = time
@@ -41,16 +41,21 @@ class Reader:
         
         """
  
-        local = [self.PATH + format(i, '04') for i in range(self.frames + 1)]
-        x_i = array([loadtxt(local[a], usecols=0) for a in range(self.frames + 1)])
-        timetot =  linspace(0, self.time, self.frames + 1)
-        
+        localx = [self.PATH + 'q' + format(i, '04') for i in range(self.frames + 1)]
+        x_i = array([loadtxt(localx[a], usecols=0) for a in range(self.frames + 1)])
+
+        localt = [self.PATH + 't' + format(i, '04') for i in range(self.frames + 1)]
+        t_i = array([loadtxt(localt[a], usecols=0) for a in range(self.frames + 1)])
+        t_i = t_i[:,0]
+
         if export:
-            name = './Data/Sol_Advec_frames-{}_time-{}.txt'.format(self.frames, self.time)
-            savetxt(name, x_i)
+            nameX = './Data/Sol_Advec_frames-{}_time-{}.txt'.format(self.frames, self.time)
+            savetxt(nameX, x_i)
+            nameT = './Data/tempo_tf{}.txt'.format(self.time)
+            savetxt(nameT,t_i)    
         else:
             pass
         
-        return x_i, timetot
+        return x_i, t_i
 
         

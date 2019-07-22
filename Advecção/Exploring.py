@@ -41,11 +41,12 @@ for i in range(0,100,20):
     plt.plot(eixoX, Exact[i,:], 'b-', linewidth=4)
     plt.plot(eixoX, U_pred[i,:], 'r--', linewidth=3)
     plt.legend(('Exato, Previsto'))
-    plt.title('Diferença entre previsto e exato para o tempo {}s'.format(i/100))
+    plt.title('Diferença entre previsto e exato para o tempo {}s na NN {}s'.format(i/100, Explore))
     plt.xlabel('X')
-    plt.savefig('./Figures/Exploring/corte{}s.png'.format(i/100), dpi=300)
-
-
+    plt.savefig('./Figures/Exploring/NN_{}-corte{}s.png'.format(Explore, i/100), dpi=300)
+print(20*'#')
+print(5*'#' + 'Terminado' + 6*'#')
+print(20*'#')
 
 
 

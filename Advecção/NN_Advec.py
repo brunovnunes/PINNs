@@ -142,9 +142,9 @@ if __name__ == "__main__":
    
     x = np.loadtxt('./Data/eixo[-1x1].txt').flatten()[:,None]
     t = np.loadtxt('./Data/tempo_tf1.txt').flatten()[:,None]
-    Exac = np.loadtxt('./Data/Sol_Advec_frames-99_time-1.txt')
+    Exac = np.loadtxt('./Data/Sol_Advec_frames-100_time-1.txt')
     
-    Exact = Exac[:, 5:]
+    Exact = Exac#[:, 5:]
 
     X, T = np.meshgrid(x,t)
     

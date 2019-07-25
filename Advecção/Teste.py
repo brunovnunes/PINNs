@@ -1,14 +1,10 @@
 import numpy as np
 import matplotlib.pyplot as plt
 
-from plotting import plot_aux
+from aux import plot_aux
 
+x = np.loadtxt('./Data/eixo[-1x1].txt')
+t = np.loadtxt('./Data/tempo_tf1.txt')
+pred = np.loadtxt('./Data/Sol_Advec_frames-100_time-1.txt')
 
-Y = np.zeros((1,300))
-X = np.linspace(-1, 1, 300)
-for i in range(101):
-    noise = np.random.rand(1,300)
-    y = np.sin(X) + noise
-    Y = np.vstack((Y, y))
-
-plot_aux(Y, X, method = ('slices', 'total'))
+plot_aux(X = x, T = t, Pred = pred, method = ('previsto', 'instantes'), model = 'Advec', train =10)

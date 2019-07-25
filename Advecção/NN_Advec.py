@@ -274,7 +274,7 @@ if __name__ == "__main__":
    
     savefig('./Figures/Adveccao_Treino-{:.1f}s'.format(elapsed))  
 
-    plot_aux(U_pred, x, t, ('diff', 'previsto', 'instantes'), Exact = Exact)
+    plot_aux(U_pred, x, t, ('diff', 'previsto', 'instantes'), 'Advec', elapsed, Exact = Exact)
     
     print('Terminado')
 

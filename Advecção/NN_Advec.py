@@ -14,6 +14,8 @@ import time
 import matplotlib.gridspec as gridspec
 from mpl_toolkits.axes_grid1 import make_axes_locatable
 
+from aux import plot_aux
+
 np.random.seed(1234)
 tf.set_random_seed(1234)
 
@@ -272,20 +274,7 @@ if __name__ == "__main__":
    
     savefig('./Figures/Adveccao_Treino-{:.1f}s'.format(elapsed))  
 
-    #plt.figure(5)
-    #plt.imshow(U_pred.T, interpolation='nearest', cmap='rainbow', extent=[t.min(), t.max(), x.min(), x.max()], origin='lower', aspect='auto')
-    #plt.colorbar()
-    #plt.savefig('./Figures/Preditos_Treino{:.1f}s.png'.format(elapsed), dpi=300)
-    
-    #plt.figure(6)
-    #plt.imshow(Exact.T, interpolation='nearest', cmap='rainbow', extent=[t.min(), t.max(), x.min(), x.max()], origin='lower', aspect='auto')
-    #plt.colorbar()
-    #plt.savefig('./Figures/Exato_Treino{:.1f}s.png'.format(elapsed), dpi=300)
-
-    plt.figure(7)
-    plt.imshow(np.abs(U_pred.T - Exact.T), interpolation='nearest', cmap='seismic', extent=[t.min(), t.max(), x.min(), x.max()], origin='lower', aspect='auto')
-    plt.colorbar()
-    plt.savefig('./Figures/AbsDiff_NN-Exato_Treino{:.1f}s.png'.format(elapsed),dpi=300)
+    plot_aux(U_pred, x, t, ('diff', 'previsto', 'instantes'), Exact = Exact)
     
     print('Terminado')
 

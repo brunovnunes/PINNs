@@ -11,11 +11,11 @@ def namer(method, model, train, optimizer, it):
 def plot_aux(Pred, X, T, method, model, train, optimizer = 'default', it = 0, Exact = 0):
     for i in range(len(method)):
         if method[i] == 'instantes':
-            plt.figure(1)
-            plt.plot(X, Pred[int(len(T)*0.25)])
-            plt.plot(X, Pred[int(len(T)*0.5)])
-            plt.plot(X, Pred[int(len(T)*0.75)])
-            plt.plot(X, Pred[len(T)-1])
+            plt.figure(0)
+            plt.plot(X, Pred[int(len(T)*0.25)], '-', X, Exact[int(len(T)*0.25)], '--')
+            plt.plot(X, Pred[int(len(T)*0.5)], '-', X, Exact[int(len(T)*0.5)], '--')
+            plt.plot(X, Pred[int(len(T)*0.75)], '-', X, Exact[int(len(T)*0.75)], '--')
+            plt.plot(X, Pred[len(T)-1],'-', X, Exact[len(T)-1], '--' )
             plt.title('Comportamento do sistema em diferentes instantes')
             plt.legend(
                         ('Y({})'.format(T[int(len(T)*0.25)]),\

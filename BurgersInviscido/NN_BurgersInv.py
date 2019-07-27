@@ -2,8 +2,8 @@
 @author: Maziar Raissi
 """
 
-#import sys
-#sys.path.insert(0, '../../Utilities/')
+import sys
+sys.path.insert(0, '../aux/')
 
 import tensorflow as tf
 import numpy as np
@@ -195,9 +195,11 @@ if __name__ == "__main__":
     ######################################################################
     ########################## Saving Results ############################
     ###################################################################### 
-    np.savetxt('./Data/DadosPreditosPelaNN_Treino-{:.1f}s'.format(elapsed), U_pred)
-    np.savetxt('./Data/DadosExatos_Treino-{:.1f}s'.format(elapsed), Exact)
-
+    Predito = namer('DadosPreditos', 'BurgersInv', elapsed)
+    Exato = namer('DadosExatos', 'BurgersInv', elapsed)
+    
+    np.savetxt('./Data/NN_Export/{}.txt'.format(Predito), U_pred)
+    np.savetxt('./Data/NN_Export/{}.txt'.format(Exato), Exact)
     
     ######################################################################
     ############################# Plotting ###############################
@@ -272,37 +274,11 @@ if __name__ == "__main__":
     ax.set_ylim([-1.1,1.1])    
     ax.set_title('$t = 0.75$', fontsize = 10)
     
-    savefig('./Figures/Burgers{:.0f}'.format(elapsed))  
+    Name = namer('PlotMaziar', 'BurgersInv', elapsed)
+    savefig('./Figures/{}'.format(Name))  
 
-###################################################################
-################## Salvando as figuras separadas ##################
-###################################################################
+    plot_aux(U_pred, x, t, ('diff', 'previsto', 'instantes'), 'BurgersInv', elapsed, Exact = Exact)
 
-    plt.figure(4)
-    plt.imshow(U_pred.T, interpolation='nearest', cmap='rainbow', extent=[t.min(), t.max(), x.min(), x.max()], origin='lower', aspect='auto')
-    plt.colorbar()
-    plt.savefig('./Figures/PreditosPelaNN_Treino{:.0f}s.png'.format(elapsed), dpi=600)
-
-    plt.figure(5)
-    plt.imshow(U_pred, interpolation='nearest', cmap='rainbow', extent=[t.min(), t.max(), x.min(), x.max()], origin='lower', aspect='auto')
-    plt.colorbar()
-    plt.savefig('./Figures/PreditosPelaNN_Treino_naoT{:.0f}s.png'.format(elapsed), dpi=600)
-    
-    plt.figure(6)
-    plt.imshow(Exact.T, interpolation='nearest', cmap='rainbow', extent=[t.min(), t.max(), x.min(), x.max()], origin='lower', aspect='auto')
-    plt.colorbar()
-    plt.savefig('./Figures/Exato_Treino{:.0f}s.png'.format(elapsed), dpi=600)
-
-    plt.figure(7)
-    plt.imshow(Exact, interpolation='nearest', cmap='rainbow', extent=[t.min(), t.max(), x.min(), x.max()], origin='lower', aspect='auto')
-    plt.colorbar()
-    plt.savefig('./Figures/Exato_Treino_naoT{:.0f}s.png'.format(elapsed), dpi=600)
-
-#    plt.figure(7)
-#    plt.imshow(np.abs(U_pred.T - Exact.T), interpolation='nearest', cmap='seismic', extent=[t.min(), t.max(), x.min(), x.max()], origin='lower', aspect='auto')
-#    plt.colorbar()
-#    plt.savefig('./Figures/Diferenca_absoluta_NN-Exato_Treino{:.0f}s.png'.format(elapsed),dpi=600)
-    
     print('Terminado')
 
 

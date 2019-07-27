@@ -1,6 +1,6 @@
 
-#import sys
-#sys.path.insert(0, '../../Utilities/')
+import sys
+sys.path.insert(0, '../aux/')
 
 import tensorflow as tf
 import numpy as np
@@ -14,7 +14,7 @@ import time
 import matplotlib.gridspec as gridspec
 from mpl_toolkits.axes_grid1 import make_axes_locatable
 
-from aux import plot_aux
+from aux import plot_aux, namer
 
 np.random.seed(1234)
 tf.set_random_seed(1234)
@@ -194,8 +194,11 @@ if __name__ == "__main__":
     ######################################################################
     ########################## Saving Results ############################
     ###################################################################### 
-    np.savetxt('./Data/NN_Export/DadosPreditos_Treino-{:.1f}s.txt'.format(elapsed), U_pred)
-    np.savetxt('./Data/NN_Export/DadosExatos_Treino-{:.1f}s.txt'.format(elapsed), Exact)
+    Predito = namer('DadosPreditos', 'Advec', elapsed)
+    Exato = namer('DadosExatos', 'Advec', elapsed)
+    
+    np.savetxt('./Data/NN_Export/{}.txt'.format(Predito), U_pred)
+    np.savetxt('./Data/NN_Export/{}.txt'.format(Exato), Exact)
 
 
     ######################################################################
@@ -271,8 +274,8 @@ if __name__ == "__main__":
     ax.set_ylim([-1.1,1.1])    
     ax.set_title('$t = 0.75$', fontsize = 10)
 
-   
-    savefig('./Figures/Adveccao_Treino-{:.1f}s'.format(elapsed))  
+    Name = namer('PlotMaziar', 'Advec', elapsed)
+    savefig('./Figures/{}'.format(Name))  
 
     plot_aux(U_pred, x, t, ('diff', 'previsto', 'instantes'), 'Advec', elapsed, Exact = Exact)
     

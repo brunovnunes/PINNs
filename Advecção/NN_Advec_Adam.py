@@ -1,8 +1,8 @@
 # Neste programa rodaremos a NN com o optimizados Adam e limitaremos o número de epochs
 
 
-#import sys
-#sys.path.insert(0, '../../Utilities/')
+import sys
+sys.path.insert(0, '../aux/')
 
 import tensorflow as tf
 import numpy as np
@@ -138,7 +138,8 @@ if __name__ == "__main__":
     N_f = 10000
     layers = [2, 20, 20, 20, 20, 20, 20, 20, 20, 1]
 
-    Epochs = 1000
+    Epoch = input('Insira o número de Epochs: ')
+    Epochs = int(Epoch)
    
     x = np.loadtxt('./Data/eixo[-1x1].txt').flatten()[:,None]
     t = np.loadtxt('./Data/tempo_tf1.txt').flatten()[:,None]
@@ -192,6 +193,11 @@ if __name__ == "__main__":
     ######################################################################
     ########################## Saving Results ############################
     ###################################################################### 
+    Predito = namer('DadosPreditos', 'Advec', elapsed, optimizer = 'Adam', it = Epochs)
+    Exato = namer('DadosExatos', 'Advec', elapsed, optimizer = 'Adam', it = Epochs)
+    
+    np.savetxt('./Data/NN_Export/{}.txt'.format(Predito), U_pred)
+    np.savetxt('./Data/NN_Export/{}.txt'.format(Exato), Exact)
     np.savetxt('./Data/NN_Export/AdamDadosPreditos_Treino-{:.1f}s-{}epochs.txt'.format(elapsed,Epochs), U_pred)
     np.savetxt('./Data/NN_Export/AdamDadosExatos_Treino-{:.1f}s-{}epochs.txt'.format(elapsed,Epochs), Exact)
 
@@ -269,23 +275,12 @@ if __name__ == "__main__":
     ax.set_ylim([-1.1,1.1])    
     ax.set_title('$t = 0.75$', fontsize = 10)
 
-   
-    savefig('./Figures/Adam_Adveccao_Treino-{:.1f}s-{}epochs'.format(elapsed, Epochs))  
+  
+    Name = namer('PlotMaziar', 'Advec', elapsed, optimizer='Adam', it = Epochs)
+    savefig('./Figures/{}'.format(Name))  
 
-    #plt.figure(5)
-    #plt.imshow(U_pred.T, interpolation='nearest', cmap='rainbow', extent=[t.min(), t.max(), x.min(), x.max()], origin='lower', aspect='auto')
-    #plt.colorbar()
-    #plt.savefig('./Figures/Adam_Preditos_Treino{:.1f}s-{}epochs.png'.format(elapsed,Epochs), dpi=300)
-    
-    #plt.figure(6)
-    #plt.imshow(Exact.T, interpolation='nearest', cmap='rainbow', extent=[t.min(), t.max(), x.min(), x.max()], origin='lower', aspect='auto')
-    #plt.colorbar()
-    #plt.savefig('./Figures/Adam_Exato_Treino{:.1f}s-{}epochs.png'.format(elapsed, Epochs), dpi=300)
-
-    plt.figure(7)
-    plt.imshow(np.abs(U_pred.T - Exact.T), interpolation='nearest', cmap='seismic', extent=[t.min(), t.max(), x.min(), x.max()], origin='lower', aspect='auto')
-    plt.colorbar()
-    plt.savefig('./Figures/Adam_AbsDiff_NN-Exato_Treino{:.1f}s-{}epochs.png'.format(elapsed, Epochs),dpi=300)
+    plot_aux(U_pred, x, t, ('diff', 'previsto', 'instantes'), 'Advec', elapsed,\
+             Exact = Exact, optimizer = 'Adam', it = Epochs)
     
     print('Terminado')
 

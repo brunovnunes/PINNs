@@ -1,6 +1,5 @@
 # Neste programa rodaremos a NN com o optimizados Adam e limitaremos o número de epochs
 
-
 import sys
 sys.path.insert(0, '../aux/')
 
@@ -16,13 +15,14 @@ import time
 import matplotlib.gridspec as gridspec
 from mpl_toolkits.axes_grid1 import make_axes_locatable
 
+from aux import plot_aux, namer
 
 np.random.seed(1234)
 tf.set_random_seed(1234)
 
 class PhysicsInformedNN:
     # Initialize the class
-    def __init__(self, X_u, u, X_f, layers, lb, ub, vu):
+    def __init__(self, X_u, u, X_f, layers, lb, ub, vu, opt, learning):
         
         self.lb = lb
         self.ub = ub
@@ -38,6 +38,8 @@ class PhysicsInformedNN:
         self.layers = layers
         self.vu = vu
         
+        self.opt = opt
+        self.learning = learning
 
         # Initialize NNs
         self.weights, self.biases = self.initialize_NN(layers)
@@ -59,8 +61,12 @@ class PhysicsInformedNN:
         self.loss = tf.reduce_mean(tf.square(self.u_tf - self.u_pred)) + \
                     tf.reduce_mean(tf.square(self.f_pred))
                
-                
-        self.optimizer = tf.train.AdamOptimizer(0.001).minimize(self.loss)
+        opt_dict = {
+            'Adam' : tf.train.AdamOptimizer,
+            'Adagrad' : tf.train.AdagradOptimizer,
+            'GradientDescent' : tf.train.GradientDescentOptimizer,
+        }       
+        self.optimizer = opt_dict[self.opt](self.learning).minimize(self.loss)
         
         init = tf.global_variables_initializer()
         self.sess.run(init)
@@ -129,8 +135,8 @@ class PhysicsInformedNN:
                
         return u_star, f_star
     
-if __name__ == "__main__": 
-     
+#if __name__ == "__main__": 
+def RunNN(Epochs = 10, Optimizer = 'Adam', lr=0.001):    
     vu = 1.0
     noise = 0.0        
 
@@ -138,8 +144,8 @@ if __name__ == "__main__":
     N_f = 10000
     layers = [2, 20, 20, 20, 20, 20, 20, 20, 20, 1]
 
-    Epoch = input('Insira o número de Epochs: ')
-    Epochs = int(Epoch)
+    #Epoch = input('Insira o número de Epochs: ')
+    #Epochs = int(Epoch)
    
     x = np.loadtxt('./Data/eixo[-1x1].txt').flatten()[:,None]
     t = np.loadtxt('./Data/tempo_tf1.txt').flatten()[:,None]
@@ -174,7 +180,7 @@ if __name__ == "__main__":
     X_u_train = X_u_train[idx, :]
     u_train = u_train[idx,:]
         
-    model = PhysicsInformedNN(X_u_train, u_train, X_f_train, layers, lb, ub, vu)
+    model = PhysicsInformedNN(X_u_train, u_train, X_f_train, layers, lb, ub, vu, Optimizer, lr)
     
     start_time = time.time()                
     model.train(Epochs)
@@ -193,14 +199,12 @@ if __name__ == "__main__":
     ######################################################################
     ########################## Saving Results ############################
     ###################################################################### 
-    Predito = namer('DadosPreditos', 'Advec', elapsed, optimizer = 'Adam', it = Epochs)
-    Exato = namer('DadosExatos', 'Advec', elapsed, optimizer = 'Adam', it = Epochs)
+    Predito = namer('DadosPreditos', 'Advec', elapsed, optimizer = Optimizer, it = Epochs, lr = lr)
+    Exato = namer('DadosExatos', 'Advec', elapsed, optimizer = Optimizer, it = Epochs, lr = lr)
     
     np.savetxt('./Data/NN_Export/{}.txt'.format(Predito), U_pred)
     np.savetxt('./Data/NN_Export/{}.txt'.format(Exato), Exact)
-    np.savetxt('./Data/NN_Export/AdamDadosPreditos_Treino-{:.1f}s-{}epochs.txt'.format(elapsed,Epochs), U_pred)
-    np.savetxt('./Data/NN_Export/AdamDadosExatos_Treino-{:.1f}s-{}epochs.txt'.format(elapsed,Epochs), Exact)
-
+   
 
     ######################################################################
     ############################# Plotting ###############################
@@ -276,11 +280,11 @@ if __name__ == "__main__":
     ax.set_title('$t = 0.75$', fontsize = 10)
 
   
-    Name = namer('PlotMaziar', 'Advec', elapsed, optimizer='Adam', it = Epochs)
+    Name = namer('PlotMaziar', 'Advec', elapsed, optimizer= Optimizer, it = Epochs, lr = lr)
     savefig('./Figures/{}'.format(Name))  
 
     plot_aux(U_pred, x, t, ('diff', 'previsto', 'instantes'), 'Advec', elapsed,\
-             Exact = Exact, optimizer = 'Adam', it = Epochs)
+             Exact = Exact, optimizer = Optimizer, it = Epochs, lr = lr)
     
     print('Terminado')
 

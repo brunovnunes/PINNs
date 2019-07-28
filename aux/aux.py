@@ -1,7 +1,7 @@
 import numpy as np
 import matplotlib.pyplot as plt
 
-def namer(method, model, train, optimizer = 'default', it = 0):
+def namer(method, model, train, optimizer = 'default', it = 0, lr = 0):
     '''
     Define os nomes dos dados a serem exportados de maneira 
     automática.
@@ -19,15 +19,18 @@ def namer(method, model, train, optimizer = 'default', it = 0):
             Padrão é : 'default' 
         it : int, opcional
             Número de iterações rodadas durante o treinamento.
-            Padrão é : 0 
+            Padrão é : 0
+        lr : int, opcional
+            A taxa de aprendizado do optimizador utilizado.
+            Padrão é : 0
     '''
     name = '{0}_{1}'.format(model, method)
     if optimizer != 'default':
-        name = '{}({}it)_{}'.format(optimizer, it, name)
+        name = '{}({}it-{}lr)_{}'.format(optimizer, it, lr, name)
     name = 'NN_treino({:.1f})_{}'.format(train, name)
     return name
 
-def plot_aux(Pred, X, T, method, model, train, optimizer = 'default', it = 0, Exact = 0):
+def plot_aux(Pred, X, T, method, model, train, optimizer = 'default', it = 0, Exact = 0, lr = 0):
     for i in range(len(method)):
         if method[i] == 'instantes':
             plt.figure(0)
@@ -51,23 +54,26 @@ def plot_aux(Pred, X, T, method, model, train, optimizer = 'default', it = 0, Ex
                         'Previsto em t ={}'.format(T[len(T)-1])
                         ))
 
-            nome = namer(method[i], model, train, optimizer, it)
+            nome = namer(method[i], model, train, optimizer, it, lr)
             plt.savefig('./Figures/{}.png'.format(nome), dpi=300)
+            plt.clf()
             print('{} - Exportado com sucesso'.format(method))
         
         elif method[i] == 'previsto':
             plt.figure(2)
             plt.imshow(Pred.T, aspect='auto', cmap='rainbow', extent=[T.min(), T.max(), X.min(), X.max()], origin='lower')
-            nome = namer(method[i], model, train, optimizer, it)
+            nome = namer(method[i], model, train, optimizer, it, lr)
             plt.savefig('./Figures/{}.png'.format(nome), dpi=300)
+            plt.clf()
             print('{} - Exportado com sucesso'.format(method))
         
         elif method[i] == 'diff':
             plt.figure(3)
             plt.imshow(np.abs(Exact.T - Pred.T), aspect='auto', cmap='seismic', extent=[T.min(), T.max(), X.min(), X.max()], origin='lower')
             plt.colorbar()
-            nome = namer(method[i], model, train, optimizer, it)
+            nome = namer(method[i], model, train, optimizer, it, lr)
             plt.savefig('./Figures/{}.png'.format(nome), dpi=300)
+            plt.clf()
             print('{} - Exportado com sucesso'.format(method))
 
         else:

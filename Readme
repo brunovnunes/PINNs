@@ -1,0 +1,3 @@
+Aqui temos a biblioteca contendo todos os problemas resolvidos pelas Pinn's. Em cada pasta há os programas que geram as soluções (solvers) bem como duas categorias de redes neurais(NN), as baseadas no optimizador L-BFGS-B e as que permitem alternar entre os diferentes optimizadores disponíveis na biblioteca TensorFlow.
+
+Para rodar simulações com todos os problemas disponíveis basta executar o arquivo Runner.py, onde já instruções para o treinamento automático.

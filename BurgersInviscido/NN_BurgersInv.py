@@ -17,6 +17,8 @@ import time
 import matplotlib.gridspec as gridspec
 from mpl_toolkits.axes_grid1 import make_axes_locatable
 
+from aux import plot_aux, namer
+
 np.random.seed(1234)
 tf.set_random_seed(1234)
 
@@ -134,8 +136,9 @@ class PhysicsInformedNN:
                
         return u_star, f_star
     
-if __name__ == "__main__": 
-
+#if __name__ == "__main__": 
+def RunNN():
+    
     nu = 0.01/np.pi
     noise = 0.0        
 

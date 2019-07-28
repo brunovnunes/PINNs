@@ -137,8 +137,9 @@ class PhysicsInformedNN:
                
         return u_star, f_star
     
-if __name__ == "__main__": 
-
+#if __name__ == "__main__": 
+def RunNN():
+    
     nu = 0.01/np.pi
     noise = 0.0        
 

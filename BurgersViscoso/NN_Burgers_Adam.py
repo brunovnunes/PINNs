@@ -17,12 +17,14 @@ import time
 import matplotlib.gridspec as gridspec
 from mpl_toolkits.axes_grid1 import make_axes_locatable
 
+from aux import plot_aux, namer
+
 np.random.seed(1234)
 tf.set_random_seed(1234)
 
 class PhysicsInformedNN:
     # Initialize the class
-    def __init__(self, X_u, u, X_f, layers, lb, ub, nu):
+    def __init__(self, X_u, u, X_f, layers, lb, ub, nu, opt, learning):
         
         self.lb = lb
         self.ub = ub
@@ -38,6 +40,9 @@ class PhysicsInformedNN:
         self.layers = layers
         self.nu = nu
         
+        self.opt = opt
+        self.learning = learning
+
         # Initialize NNs
         self.weights, self.biases = self.initialize_NN(layers)
         
@@ -58,8 +63,12 @@ class PhysicsInformedNN:
         self.loss = tf.reduce_mean(tf.square(self.u_tf - self.u_pred)) + \
                     tf.reduce_mean(tf.square(self.f_pred))
                
-                
-        self.optimizer = tf.train.AdamOptimizer(0.001).minimize(self.loss)
+        opt_dict = {
+            'Adam' : tf.train.AdamOptimizer,
+            'Adagrad' : tf.train.AdagradOptimizer,
+            'GradientDescent' : tf.train.GradientDescentOptimizer,
+        }       
+        self.optimizer = opt_dict[self.opt](self.learning).minimize(self.loss)
         
         init = tf.global_variables_initializer()
         self.sess.run(init)
@@ -129,8 +138,8 @@ class PhysicsInformedNN:
                
         return u_star, f_star
     
-if __name__ == "__main__": 
-
+#if __name__ == "__main__": 
+def RunNN(Epochs = 10, Optimizer = 'Adam', lr = 0.001):
     nu = 0.01/np.pi
     noise = 0.0        
 
@@ -139,8 +148,8 @@ if __name__ == "__main__":
     layers = [2, 20, 20, 20, 20, 20, 20, 20, 20, 1]
     
     #data = np.loadtxt('./Data/Sol_BurgersVis_nu0.003183098861837907_nel100x256_hermite400.txt')
-    Epoch = input('Insira o número de Epochs: ')
-    Epochs = int(Epoch)
+    #Epoch = input('Insira o número de Epochs: ')
+    #Epochs = int(Epoch)
 
     t = np.loadtxt('./Data/tempo.txt').flatten()[:,None]
     x = np.loadtxt('./Data/eixo.txt').flatten()[:,None]
@@ -171,7 +180,7 @@ if __name__ == "__main__":
     X_u_train = X_u_train[idx, :]
     u_train = u_train[idx,:]
         
-    model = PhysicsInformedNN(X_u_train, u_train, X_f_train, layers, lb, ub, nu)
+    model = PhysicsInformedNN(X_u_train, u_train, X_f_train, layers, lb, ub, nu, Optimizer, lr)
     
     start_time = time.time()                
     model.train(Epochs)
@@ -190,8 +199,8 @@ if __name__ == "__main__":
     ######################################################################
     ########################## Saving Results ############################
     ###################################################################### 
-    Predito = namer('DadosPreditos', 'BurgersVis', elapsed, optimizer='Adam', it = Epochs)
-    Exato = namer('DadosExatos', 'BurgersVis', elapsed, optimizer='Adam', it = Epochs)
+    Predito = namer('DadosPreditos', 'BurgVis', elapsed, optimizer=Optimizer, it = Epochs, lr = lr)
+    Exato = namer('DadosExatos', 'BurgVis', elapsed, optimizer=Optimizer, it = Epochs, lr = lr)
     
     np.savetxt('./Data/NN_Export/{}.txt'.format(Predito), U_pred)
     np.savetxt('./Data/NN_Export/{}.txt'.format(Exato), Exact)
@@ -270,11 +279,11 @@ if __name__ == "__main__":
     ax.set_title('$t = 0.75$', fontsize = 10)
     
 
-    Name = namer('PlotMaziar', 'BurgersVis', elapsed, optimizer='Adam', it = Epochs)
+    Name = namer('PlotMaziar', 'BurgVis', elapsed, optimizer=Optimizer, it = Epochs, lr = lr)
     savefig('./Figures/{}'.format(Name))  
 
-    plot_aux(U_pred, x, t, ('diff', 'previsto', 'instantes'), 'BurgersVis', elapsed,\
-             Exact = Exact, optimizer = 'Adam', it = Epochs)
+    plot_aux(U_pred, x, t, ('diff', 'previsto', 'instantes'), 'BurgVis', elapsed,\
+             Exact = Exact, optimizer = Optimizer, it = Epochs, lr = lr)
     
     print('Terminado')
 

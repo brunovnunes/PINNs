@@ -1,6 +1,6 @@
 
 import sys
-sys.path.insert(0, '../aux/')
+sys.path.append('../aux/')
 
 import tensorflow as tf
 import numpy as np
@@ -133,8 +133,9 @@ class PhysicsInformedNN:
                
         return u_star, f_star
     
-if __name__ == "__main__": 
-     
+#if __name__ == "__main__": 
+def RunNN():
+    
     vu = 1.0
     noise = 0.0        
 

@@ -67,6 +67,9 @@ class PhysicsInformedNN:
             'Adam' : tf.train.AdamOptimizer,
             'Adagrad' : tf.train.AdagradOptimizer,
             'GradientDescent' : tf.train.GradientDescentOptimizer,
+            'Ftrl' : tf.train.FtrlOptimizer,
+            'Adadelta' : tf.train.AdadeltaOptimizer,
+            'Nadam' : tf.contrib.opt.NadamOptimizer
         }       
         self.optimizer = opt_dict[self.opt](self.learning).minimize(self.loss)
         
@@ -282,8 +285,8 @@ def RunNN(Epochs = 10, Optimizer = 'Adam', lr = 0.001):
     Name = namer('PlotMaziar', 'BurgVis', elapsed, optimizer=Optimizer, it = Epochs, lr = lr)
     savefig('./Figures/{}'.format(Name))  
 
-    plot_aux(U_pred, x, t, ('diff', 'previsto', 'instantes'), 'BurgVis', elapsed,\
-             Exact = Exact, optimizer = Optimizer, it = Epochs, lr = lr)
+#    plot_aux(U_pred, x, t, ('diff', 'previsto', 'instantes'), 'BurgVis', elapsed,\
+#             Exact = Exact, optimizer = Optimizer, it = Epochs, lr = lr)
     
     print('Terminado')
 

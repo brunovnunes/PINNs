@@ -53,9 +53,10 @@ def Runner(models, optimizer, epochs, lr):
             NN.RunNN()
 
 if __name__ == "__main__":
-    models = ['Advec_Adam']#, 'BurgersInv_Adam', 'BurgersVis_Adam']
+
+    models = ['Advec_Adam']
     optimizer = 'Adam'
-    epochs = [1,2]
-    lr = 0.001
+    epochs = [10,100,1000,10000, 100000]
+    lr = 0.0014
 
     Runner(models, optimizer, epochs, lr)

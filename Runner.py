@@ -17,7 +17,7 @@ def Runner(models, optimizer, epochs, lr):
         
         elif i == 'Advec_Adam':
             os.chdir('./Advecção/')
-            from Advecção import NN_Advec_Adam as NN
+            import NN_Advec_Adam as NN
             print('Rodando o modelo {}'.format(i))
             NonDefaultOpt = 1
 
@@ -56,7 +56,7 @@ if __name__ == "__main__":
 
     models = ['Advec_Adam']
     optimizer = 'Adam'
-    epochs = [10,100,1000,10000, 100000]
+    epochs = [10]
     lr = 0.0014
 
     Runner(models, optimizer, epochs, lr)

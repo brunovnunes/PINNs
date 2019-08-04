@@ -19,21 +19,28 @@ class Advec:
     Argumentos
     =========
         x0 : float
-            Valor inicial do domínio, como o domínio é simétrico x0 = xf.
+            Valor inicial do domínio.
         tf : float
             Tempo final da simulação.
         frames : integer
             Número de quadros a serem simulados.
         points : integer
             Número de pontos da simulação.
+        xf : float (Opcional)
+            Valor final do domínio. Se não for fornecido,
+            o programa rodará com um domínio simétrico.
+            Padrão é : False
     """
     
-    def __init__ (self, x0, tf, frames, points):
+    def __init__ (self, x0, tf, frames, points, xf = False):
         self.x0 = x0
         self.tf = tf
         self.frames = frames
         self.points = points
-    
+        if xf == False:
+            self.xf = -x0
+        else:
+            self.xf = xf
     
     def Solve_Advec(self):
         
@@ -44,7 +51,7 @@ class Advec:
         solver.bc_upper[0] = pyclaw.BC.extrap
 
         ## -- Domínio -- ##
-        domain = pyclaw.Domain([-self.x0], [self.x0], [self.points])
+        domain = pyclaw.Domain([self.x0], [self.xf], [self.points])
 
         ## -- Aplicando a Solução -- ##
         solution = pyclaw.Solution(solver.num_eqn, domain)
@@ -105,8 +112,8 @@ class Advec:
         t_i = t_i[:,0]
 
         if export:
-            eixo = linspace(-self.x0, self.x0, self.points)
-            savetxt('./Data/eixo[{}x{}].txt'.format(-self.x0, self.x0), eixo)
+            eixo = linspace(self.x0, self.xf, self.points)
+            savetxt('./Data/eixo[{}x{}].txt'.format(self.x0, self.xf), eixo)
             
             nameX = './Data/Sol_Advec_frames-{}_time-{}.txt'.format(self.frames, self.tf)
             savetxt(nameX, x_i)
@@ -134,7 +141,7 @@ class Advec:
                         exportados originalmente pelo solver.
         """
         X = loadtxt('./Data/Sol_Advec_frames-{}_time-{}.txt'.format(self.frames, self.tf))
-        Xaxis = loadtxt('./Data/eixo[-{}x{}].txt'.format(self.x0, self.x0))
+        Xaxis = loadtxt('./Data/eixo[{}x{}].txt'.format(self.x0, self.xf))
         
         X_ = X[:,5:]
         X_sampled = array([X_[:, i] for i in range(0,self.points, step)]).T
@@ -142,7 +149,38 @@ class Advec:
 
         nameX = './Data/Sol_Advec_frames-{}_time-{}.txt'.format(self.frames, self.tf)
         savetxt(nameX, X_sampled)
-        nameAxis = './Data/eixo[-{}x{}].txt'.format(self.x0, self.x0)
+        nameAxis = './Data/eixo[{}x{}].txt'.format(self.x0, self.xf)
         savetxt(nameAxis, Xaxis_sampled)
 
         return X_sampled, Xaxis_sampled
+
+    def Slice(self, expect):
+        X = loadtxt('./Data/Sol_Advec_frames-{}_time-{}.txt'.format(self.frames, self.tf))
+        Xaxis = loadtxt('./Data/eixo[{}x{}].txt'.format(self.x0, self.xf))
+        
+        X_ = X[:,5:]
+        for i in range(0,len(Xaxis)):
+            if Xaxis[i] == expect:
+                Xaxis_sliced = Xaxis[i:]
+                X_sliced = X_[i:]
+
+                nameX = './Data/Sol_Advec_frames-{}_time-{}.txt'.format(self.frames, self.tf)
+                savetxt(nameX, X_sliced)
+                nameAxis = './Data/eixo[{}x{}].txt'.format(expect, self.xf)
+                savetxt(nameAxis, Xaxis_sliced)
+                print('Achado o ponto esperado exato!')
+                break
+            else:
+                test = expect - Xaxis[i]
+                if test < 0:
+                    Xaxis_sliced = Xaxis[i-1:]
+                    X_sliced = X_[i-1:]
+
+                    nameX = './Data/Sol_Advec_frames-{}_time-{}.txt'.format(self.frames, self.tf)
+                    savetxt(nameX, X_sliced)
+                    nameAxis = './Data/eixo[{.2f}*x{}].txt'.format(Xaxis_sliced[0], self.xf)
+                    savetxt(nameAxis, Xaxis_sliced)
+                    print('O ponto exato não estava disponível, tomamos o ponto {.2f}'.format(Xaxis_sliced[0]))
+                    break
+                else:
+                    continue

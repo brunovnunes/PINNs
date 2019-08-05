@@ -154,6 +154,7 @@ class Advec:
 
         return X_sampled, Xaxis_sampled
 
+    
     def Slice(self, expect):
         X = loadtxt('./Data/Sol_Advec_frames-{}_time-{}.txt'.format(self.frames, self.tf))
         Xaxis = loadtxt('./Data/eixo[{}x{}].txt'.format(self.x0, self.xf))
@@ -162,11 +163,11 @@ class Advec:
         for i in range(0,len(Xaxis)):
             if Xaxis[i] == expect:
                 Xaxis_sliced = Xaxis[i:]
-                X_sliced = X_[i:]
+                X_sliced = X_[:,i:]
 
-                nameX = './Data/Sol_Advec_frames-{}_time-{}.txt'.format(self.frames, self.tf)
+                nameX = './Data/NovoSol_Advec_frames-{}_time-{}.txt'.format(self.frames, self.tf)
                 savetxt(nameX, X_sliced)
-                nameAxis = './Data/eixo[{}x{}].txt'.format(expect, self.xf)
+                nameAxis = './Data/Novoeixo[{}x{}].txt'.format(expect, self.xf)
                 savetxt(nameAxis, Xaxis_sliced)
                 print('Achado o ponto esperado exato!')
                 break
@@ -174,13 +175,13 @@ class Advec:
                 test = expect - Xaxis[i]
                 if test < 0:
                     Xaxis_sliced = Xaxis[i-1:]
-                    X_sliced = X_[i-1:]
+                    X_sliced = X_[:, i-1:]
 
-                    nameX = './Data/Sol_Advec_frames-{}_time-{}.txt'.format(self.frames, self.tf)
+                    nameX = './Data/*Sol_Advec_frames-{}_time-{}.txt'.format(self.frames, self.tf)
                     savetxt(nameX, X_sliced)
-                    nameAxis = './Data/eixo[{.2f}*x{}].txt'.format(Xaxis_sliced[0], self.xf)
+                    nameAxis = './Data/*eixo[{:.2f}x{}].txt'.format(Xaxis_sliced[0], self.xf)
                     savetxt(nameAxis, Xaxis_sliced)
-                    print('O ponto exato não estava disponível, tomamos o ponto {.2f}'.format(Xaxis_sliced[0]))
+                    print('O ponto exato não estava disponível, tomamos o ponto {:.2f}'.format(Xaxis_sliced[0]))
                     break
                 else:
                     continue

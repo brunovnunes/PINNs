@@ -50,7 +50,7 @@ class Burgers:
 
         ## -- Condições iniciais -- ##
 
-        state.q[0,:] = -sin((pi * xc)/8)
+        state.q[0,:] = -sin(pi * xc)
         state.problem_data['efix'] = False # Para definir se utiliza-se entropy fix (?)
 
         ## -- Iniciando o controlador da simulação -- ##

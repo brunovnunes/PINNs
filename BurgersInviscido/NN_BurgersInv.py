@@ -148,9 +148,9 @@ def RunNN():
     
     #data = np.loadtxt('./Data/Sol_BurgersVis_nu0.003183098861837907_nel100x256_hermite400.txt')
     
-    t = np.loadtxt('./Data/tempo_tf10.txt').flatten()[:,None]
-    x = np.loadtxt('./Data/eixo[-10x10].txt').flatten()[:,None]
-    Exac = np.loadtxt('./Data/Sol_Bur_frames-100_time-10.txt').T
+    t = np.loadtxt('./Data/tempo_tf1.txt').flatten()[:,None]
+    x = np.loadtxt('./Data/eixo[-1x1].txt').flatten()[:,None]
+    Exac = np.loadtxt('./Data/Sol_Bur_frames-100_time-1.txt')
     
     Exact = Exac[:, 5:]
 
@@ -194,7 +194,7 @@ def RunNN():
     
     U_pred = griddata(X_star, u_pred.flatten(), (X, T), method='cubic')
     
-    Error = np.abs(Exact - U_pred)
+#    Error = np.abs(Exact - U_pred)
     ######################################################################
     ########################## Saving Results ############################
     ###################################################################### 
@@ -209,9 +209,9 @@ def RunNN():
     ######################################################################    
     
     # Usando o tamanho do Exact para pegar as mostras igualmente espaçadas do modelo
-    sample1 = int(Exact[:,1].size*0.25)
-    sample2 = int(Exact[:,1].size*0.50)
-    sample3 = int(Exact[:,1].size*0.75)
+    sample1 = int(Exact.T.shape[1]*0.25)
+    sample2 = int(Exact.T.shape[1]*0.50)
+    sample3 = int(Exact.T.shape[1]*0.75)
 
 
     fig, ax = newfig(1.0, 1.1)
@@ -247,8 +247,8 @@ def RunNN():
     gs1.update(top=1-1/3, bottom=0, left=0.1, right=0.9, wspace=0.5)
     
     ax = plt.subplot(gs1[0, 0])
-    ax.plot(x,Exact[sample1,:], 'b-', linewidth = 2, label = 'Exact')       
-    ax.plot(x,U_pred[sample1,:], 'r--', linewidth = 2, label = 'Prediction')
+    ax.plot(x,Exact[sample1,:], 'b-', linewidth = 2, label = 'Exato')       
+    ax.plot(x,U_pred[sample1,:], 'r--', linewidth = 2, label = 'Predito')
     ax.set_xlabel('$x$')
     ax.set_ylabel('$u(t,x)$')    
     ax.set_title('$t = 0.25$', fontsize = 10)
@@ -257,8 +257,8 @@ def RunNN():
     ax.set_ylim([-1.1,1.1])
     
     ax = plt.subplot(gs1[0, 1])
-    ax.plot(x,Exact[sample2,:], 'b-', linewidth = 2, label = 'Exact')       
-    ax.plot(x,U_pred[sample2,:], 'r--', linewidth = 2, label = 'Prediction')
+    ax.plot(x,Exact[sample2,:], 'b-', linewidth = 2, label = 'Exato')       
+    ax.plot(x,U_pred[sample2,:], 'r--', linewidth = 2, label = 'Predito')
     ax.set_xlabel('$x$')
     ax.set_ylabel('$u(t,x)$')
     ax.axis('square')
@@ -268,8 +268,8 @@ def RunNN():
     ax.legend(loc='upper center', bbox_to_anchor=(0.5, -0.35), ncol=5, frameon=False)
     
     ax = plt.subplot(gs1[0, 2])
-    ax.plot(x,Exact[sample3,:], 'b-', linewidth = 2, label = 'Exact')       
-    ax.plot(x,U_pred[sample3,:], 'r--', linewidth = 2, label = 'Prediction')
+    ax.plot(x,Exact[sample3,:], 'b-', linewidth = 2, label = 'Exto')       
+    ax.plot(x,U_pred[sample3,:], 'r--', linewidth = 2, label = 'Predito')
     ax.set_xlabel('$x$')
     ax.set_ylabel('$u(t,x)$')
     ax.axis('square')

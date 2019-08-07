@@ -135,8 +135,11 @@ class PhysicsInformedNN:
                
         return u_star, f_star
     
-#if __name__ == "__main__": 
-def RunNN(Epochs = 10, Optimizer = 'Adam', lr=0.001):    
+if __name__ == "__main__": 
+#def RunNN(
+    Epochs = 10,
+    Optimizer = 'Adam',
+    lr=0.001#):    
     vu = 1.0
     noise = 0.0        
 
@@ -147,7 +150,7 @@ def RunNN(Epochs = 10, Optimizer = 'Adam', lr=0.001):
     #Epoch = input('Insira o número de Epochs: ')
     #Epochs = int(Epoch)
    
-    x = np.loadtxt('./Data/eixo[-1x1].txt').flatten()[:,None]
+    x = np.loadtxt('./Data/eixo[-1.02*x1].txt').flatten()[:,None]
     t = np.loadtxt('./Data/tempo_tf1.txt').flatten()[:,None]
     Exac = np.loadtxt('./Data/Sol_Advec_frames-100_time-1.txt')
     
@@ -199,8 +202,8 @@ def RunNN(Epochs = 10, Optimizer = 'Adam', lr=0.001):
     ######################################################################
     ########################## Saving Results ############################
     ###################################################################### 
-    Predito = namer('DadosPreditos', 'Advec', elapsed, optimizer = Optimizer, it = Epochs, lr = lr)
-    Exato = namer('DadosExatos', 'Advec', elapsed, optimizer = Optimizer, it = Epochs, lr = lr)
+    Predito = namer('DadosPreditosSLICE', 'Advec', elapsed, optimizer = Optimizer, it = Epochs, lr = lr)
+    Exato = namer('DadosExatosSLICE', 'Advec', elapsed, optimizer = Optimizer, it = Epochs, lr = lr)
     
     np.savetxt('./Data/NN_Export/{}.txt'.format(Predito), U_pred)
     np.savetxt('./Data/NN_Export/{}.txt'.format(Exato), Exact)
@@ -280,10 +283,10 @@ def RunNN(Epochs = 10, Optimizer = 'Adam', lr=0.001):
     ax.set_title('$t = 0.75$', fontsize = 10)
 
   
-    Name = namer('PlotMaziar', 'Advec', elapsed, optimizer= Optimizer, it = Epochs, lr = lr)
+    Name = namer('PlotMaziarSLICE', 'Advec', elapsed, optimizer= Optimizer, it = Epochs, lr = lr)
     savefig('./Figures/{}'.format(Name))  
 
-    plot_aux(U_pred, x, t, ('diff', 'previsto', 'instantes'), 'Advec', elapsed,\
+    plot_aux(U_pred, x, t, ('diff', 'previsto', 'instantes'), 'SLICEAdvec', elapsed,\
              Exact = Exact, optimizer = Optimizer, it = Epochs, lr = lr)
     
     print('Terminado')

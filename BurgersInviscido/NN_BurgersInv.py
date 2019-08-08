@@ -109,9 +109,9 @@ class PhysicsInformedNN:
     
     def net_f(self, x,t):
         u = self.net_u(x,t)
-        u2 = tf.square(u) 
+        #u2 = tf.square(u) 
         u_t = tf.gradients(u, t)[0]
-        u_x = tf.gradients(u2, x)[0]
+        u_x = tf.gradients(u**2, x)[0]
         f = u_t + 0.5*u_x        
         return f
     
@@ -148,9 +148,9 @@ def RunNN():
     
     #data = np.loadtxt('./Data/Sol_BurgersVis_nu0.003183098861837907_nel100x256_hermite400.txt')
     
-    t = np.loadtxt('./Data/tempo_tf10.txt').flatten()[:,None]
-    x = np.loadtxt('./Data/eixo[-10x10].txt').flatten()[:,None]
-    Exac = np.loadtxt('./Data/Sol_Bur_frames-100_time-10.txt').T
+    t = np.loadtxt('./Data/tempo_tf1.txt').flatten()[:,None]
+    x = np.loadtxt('./Data/eixo[-1x1].txt').flatten()[:,None]
+    Exac = np.loadtxt('./Data/Sol_Bur_frames-100_time-1.txt')
     
     Exact = Exac[:, 5:]
 
@@ -194,7 +194,7 @@ def RunNN():
     
     U_pred = griddata(X_star, u_pred.flatten(), (X, T), method='cubic')
     
-    Error = np.abs(Exact - U_pred)
+    #Error = np.abs(Exact - U_pred)
     ######################################################################
     ########################## Saving Results ############################
     ###################################################################### 

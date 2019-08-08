@@ -54,7 +54,7 @@ def Runner(models, optimizer, epochs, lr):
 
 if __name__ == "__main__":
 
-    models = ['Advec_Adam']
+    models = ['BurgersInv']
     optimizer = 'Adam'
     epochs = [10]
     lr = 0.0014

@@ -150,9 +150,13 @@ if __name__ == "__main__":
     #Epoch = input('Insira o número de Epochs: ')
     #Epochs = int(Epoch)
    
+<<<<<<< HEAD
     x = np.loadtxt('./Data/eixo[-1.02*x1].txt').flatten()[:,None]
+=======
+    x = np.loadtxt('./Data/*eixo[-1.02x1].txt').flatten()[:,None]
+>>>>>>> 677b3c596208aedc4e6a707c43c0a4c977383390
     t = np.loadtxt('./Data/tempo_tf1.txt').flatten()[:,None]
-    Exac = np.loadtxt('./Data/Sol_Advec_frames-100_time-1.txt')
+    Exac = np.loadtxt('./Data/*Sol_Advec_frames-100_time-1.txt')
     
     Exact = Exac#[:, 5:]
 

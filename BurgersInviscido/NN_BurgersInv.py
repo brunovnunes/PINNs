@@ -138,9 +138,8 @@ class PhysicsInformedNN:
     
 #if __name__ == "__main__": 
 def RunNN():
-    
     nu = 0.01/np.pi
-    noise = 0.0        
+    noise = 0.0
 
     N_u = 100
     N_f = 10000
@@ -155,9 +154,9 @@ def RunNN():
     Exact = Exac[:, 5:]
 
     X, T = np.meshgrid(x,t)
-    
+
     X_star = np.hstack((X.flatten()[:,None], T.flatten()[:,None]))
-    u_star = Exact.flatten()[:,None]              
+    u_star = Exact.flatten()[:,None]
 
     # Doman bounds
     lb = X_star.min(0)
@@ -194,11 +193,11 @@ def RunNN():
     
     U_pred = griddata(X_star, u_pred.flatten(), (X, T), method='cubic')
     
-<<<<<<< HEAD
+
 #    Error = np.abs(Exact - U_pred)
-=======
+
     #Error = np.abs(Exact - U_pred)
->>>>>>> 677b3c596208aedc4e6a707c43c0a4c977383390
+
     ######################################################################
     ########################## Saving Results ############################
     ###################################################################### 

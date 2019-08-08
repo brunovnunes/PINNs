@@ -58,7 +58,7 @@ class PhysicsInformedNN:
         self.f_pred = self.net_f(self.x_f_tf, self.t_f_tf)         
         
         self.loss = tf.reduce_mean(tf.square(self.u_tf - self.u_pred)) + \
-                    tf.reduce_mean(tf.square(self.f_pred))
+                    tf.reduce_mean(tf.square(tf.square(self.f_pred)))
                
                 
         self.optimizer = tf.contrib.opt.ScipyOptimizerInterface(self.loss, 

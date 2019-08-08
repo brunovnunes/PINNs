@@ -179,11 +179,11 @@ class Advec:
 
                     nameX = './Data/*Sol_Advec_frames-{}_time-{}.txt'.format(self.frames, self.tf)
                     savetxt(nameX, X_sliced)
-<<<<<<< HEAD
+
                     nameAxis = './Data/eixo[{:.2f}*x{}].txt'.format(Xaxis_sliced[0], self.xf)
-=======
+
                     nameAxis = './Data/*eixo[{:.2f}x{}].txt'.format(Xaxis_sliced[0], self.xf)
->>>>>>> 677b3c596208aedc4e6a707c43c0a4c977383390
+
                     savetxt(nameAxis, Xaxis_sliced)
                     print('O ponto exato não estava disponível, tomamos o ponto {:.2f}'.format(Xaxis_sliced[0]))
                     break

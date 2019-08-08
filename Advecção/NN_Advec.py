@@ -119,13 +119,12 @@ class PhysicsInformedNN:
         
         tf_dict = {self.x_u_tf: self.x_u, self.t_u_tf: self.t_u, self.u_tf: self.u,
                    self.x_f_tf: self.x_f, self.t_f_tf: self.t_f}
-                                                                                                                          
+
         self.optimizer.minimize(self.sess, 
                                 feed_dict = tf_dict,         
                                 fetches = [self.loss], 
                                 loss_callback = self.callback)        
-                                    
-    
+
     def predict(self, X_star):
                 
         u_star = self.sess.run(self.u_pred, {self.x_u_tf: X_star[:,0:1], self.t_u_tf: X_star[:,1:2]})  
@@ -143,11 +142,11 @@ def RunNN():
     N_f = 10000
     layers = [2, 20, 20, 20, 20, 20, 20, 20, 20, 1]
    
-    x = np.loadtxt('./Data/eixo[-1x1]SLICE.txt').flatten()[:,None]
+    x = np.loadtxt('./Data/eixo[-1x1].txt').flatten()[:,None]
     t = np.loadtxt('./Data/tempo_tf1.txt').flatten()[:,None]
     Exac = np.loadtxt('./Data/Sol_Advec_frames-100_time-1.txt')
     
-    Exact = Exac#[:, 5:]
+    Exact = Exac[:, 5:]
 
     X, T = np.meshgrid(x,t)
     
@@ -182,15 +181,15 @@ def RunNN():
     model.train()
     elapsed = time.time() - start_time                
     print('Training time: %.4f' % (elapsed))
-    
+
     u_pred, f_pred = model.predict(X_star)
-            
-    error_u = np.linalg.norm(u_star-u_pred,2)/np.linalg.norm(u_star,2)
-    print('Error u: %e' % (error_u))                     
+
+    #error_u = np.linalg.norm(u_star-u_pred,2)/np.linalg.norm(u_star,2)
+    #print('Error u: %e' % (error_u))                     
 
     
     U_pred = griddata(X_star, u_pred.flatten(), (X, T), method='cubic')
-    Error = np.abs(Exact - U_pred)
+    #Error = np.abs(Exact - U_pred)
 
     ######################################################################
     ########################## Saving Results ############################
@@ -278,7 +277,7 @@ def RunNN():
     Name = namer('PlotMaziar', 'Advec', elapsed)
     savefig('./Figures/{}'.format(Name))  
 
-    plot_aux(U_pred, x, t, ('diff', 'previsto', 'instantes'), 'Advec', elapsed, Exact = Exact)
+    plot_aux(U_pred, x, t, ('diff', 'previsto'), 'Advec', elapsed, Exact = Exact)
     
     print('Terminado')
 

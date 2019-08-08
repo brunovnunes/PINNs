@@ -232,7 +232,7 @@ def RunNN(Epochs = 10, Optimizer = 'Adam', lr=0.001):
     cax = divider.append_axes("right", size="5%", pad=0.05)
     fig.colorbar(h, cax=cax)
     
-    ax.plot(X_u_train[:,1], X_u_train[:,0], 'kx', label = 'Data (%d points)' % (u_train.shape[0]), markersize = 4, clip_on = False)
+    ax.plot(X_u_train[:,1], X_u_train[:,0], 'kx', label = 'Data (%d pontos)' % (u_train.shape[0]), markersize = 4, clip_on = False)
     
     line = np.linspace(x.min(), x.max(), 2)[:,None]
     ax.plot(t[sample1]*np.ones((2,1)), line, 'w-', linewidth = 1)
@@ -284,7 +284,7 @@ def RunNN(Epochs = 10, Optimizer = 'Adam', lr=0.001):
     Name = namer('PlotMaziar', 'Advec', elapsed, optimizer= Optimizer, it = Epochs, lr = lr)
     savefig('./Figures/{}'.format(Name))  
 
-    plot_aux(U_pred, x, t, ('diff', 'previsto', 'instantes'), 'SLICEAdvec', elapsed,\
+    plot_aux(U_pred, x, t, ('diff', 'previsto'), 'SLICEAdvec', elapsed,\
              Exact = Exact, optimizer = Optimizer, it = Epochs, lr = lr)
     
     print('Terminado')

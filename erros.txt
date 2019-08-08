@@ -1,0 +1,9 @@
+WARNING: Logging before flag parsing goes to stderr.
+W0808 16:12:58.325692 140005429739840 deprecation_wrapper.py:119] From /home/brunoavn/Documentos/pinns/Advecção/NN_Advec_Adam.py:21: The name tf.set_random_seed is deprecated. Please use tf.compat.v1.set_random_seed instead.
+
+Traceback (most recent call last):
+  File "Runner.py", line 62, in <module>
+    Runner(models, optimizer, epochs, lr)
+  File "Runner.py", line 51, in Runner
+    NN.RunNN(Epochs = i, Optimizer = optimizer, lr = lr)
+AttributeError: module 'Advecção.NN_Advec_Adam' has no attribute 'RunNN'

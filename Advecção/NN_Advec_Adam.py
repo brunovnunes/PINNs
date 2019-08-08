@@ -135,13 +135,11 @@ class PhysicsInformedNN:
                
         return u_star, f_star
     
-if __name__ == "__main__": 
-#def RunNN(
-    Epochs = 10,
-    Optimizer = 'Adam',
-    lr=0.001#):    
+#if __name__ == "__main__": 
+def RunNN(Epochs = 10, Optimizer = 'Adam', lr=0.001):
+
     vu = 1.0
-    noise = 0.0        
+    noise = 0.0
 
     N_u = 100
     N_f = 10000
@@ -149,16 +147,12 @@ if __name__ == "__main__":
 
     #Epoch = input('Insira o número de Epochs: ')
     #Epochs = int(Epoch)
-   
-<<<<<<< HEAD
-    x = np.loadtxt('./Data/eixo[-1.02*x1].txt').flatten()[:,None]
-=======
-    x = np.loadtxt('./Data/*eixo[-1.02x1].txt').flatten()[:,None]
->>>>>>> 677b3c596208aedc4e6a707c43c0a4c977383390
+
+    x = np.loadtxt('./Data/eixo[-1.0x1.0].txt').flatten()[:,None]
     t = np.loadtxt('./Data/tempo_tf1.txt').flatten()[:,None]
-    Exac = np.loadtxt('./Data/*Sol_Advec_frames-100_time-1.txt')
+    Exac = np.loadtxt('./Data/Sol_Advec_frames-100_time-1.txt')
     
-    Exact = Exac#[:, 5:]
+    Exact = Exac[:, 5:]
 
     X, T = np.meshgrid(x,t)
     
@@ -206,8 +200,8 @@ if __name__ == "__main__":
     ######################################################################
     ########################## Saving Results ############################
     ###################################################################### 
-    Predito = namer('DadosPreditosSLICE', 'Advec', elapsed, optimizer = Optimizer, it = Epochs, lr = lr)
-    Exato = namer('DadosExatosSLICE', 'Advec', elapsed, optimizer = Optimizer, it = Epochs, lr = lr)
+    Predito = namer('DadosPreditosFinal', 'Advec', elapsed, optimizer = Optimizer, it = Epochs, lr = lr)
+    Exato = namer('DadosExatosFinal', 'Advec', elapsed, optimizer = Optimizer, it = Epochs, lr = lr)
     
     np.savetxt('./Data/NN_Export/{}.txt'.format(Predito), U_pred)
     np.savetxt('./Data/NN_Export/{}.txt'.format(Exato), Exact)
@@ -256,8 +250,8 @@ if __name__ == "__main__":
     gs1.update(top=1-1/3, bottom=0, left=0.1, right=0.9, wspace=0.5)
 
     ax = plt.subplot(gs1[0, 0])
-    ax.plot(x,Exact[sample1,:], 'b-', linewidth = 2, label = 'Exact')       
-    ax.plot(x,U_pred[sample1,:], 'r--', linewidth = 2, label = 'Prediction')
+    ax.plot(x,Exact[sample1,:], 'b-', linewidth = 2, label = 'Exato')       
+    ax.plot(x,U_pred[sample1,:], 'r--', linewidth = 2, label = 'Predito')
     ax.set_xlabel('$x$')
     ax.set_ylabel('$u(t,x)$')    
     ax.set_title('$t = 0.25$', fontsize = 10)
@@ -266,8 +260,8 @@ if __name__ == "__main__":
     ax.set_ylim([-1.1,1.1])
     
     ax = plt.subplot(gs1[0, 1])
-    ax.plot(x,Exact[sample2,:], 'b-', linewidth = 2, label = 'Exact')       
-    ax.plot(x,U_pred[sample2,:], 'r--', linewidth = 2, label = 'Prediction')
+    ax.plot(x,Exact[sample2,:], 'b-', linewidth = 2, label = 'Exato')       
+    ax.plot(x,U_pred[sample2,:], 'r--', linewidth = 2, label = 'Predito')
     ax.set_xlabel('$x$')
     ax.set_ylabel('$u(t,x)$')
     ax.axis('square')
@@ -277,8 +271,8 @@ if __name__ == "__main__":
     ax.legend(loc='upper center', bbox_to_anchor=(0.5, -0.35), ncol=5, frameon=False)
     
     ax = plt.subplot(gs1[0, 2])
-    ax.plot(x,Exact[sample3,:], 'b-', linewidth = 2, label = 'Exact')       
-    ax.plot(x,U_pred[sample3,:], 'r--', linewidth = 2, label = 'Prediction')
+    ax.plot(x,Exact[sample3,:], 'b-', linewidth = 2, label = 'Exato')       
+    ax.plot(x,U_pred[sample3,:], 'r--', linewidth = 2, label = 'Predito')
     ax.set_xlabel('$x$')
     ax.set_ylabel('$u(t,x)$')
     ax.axis('square')
@@ -287,7 +281,7 @@ if __name__ == "__main__":
     ax.set_title('$t = 0.75$', fontsize = 10)
 
   
-    Name = namer('PlotMaziarSLICE', 'Advec', elapsed, optimizer= Optimizer, it = Epochs, lr = lr)
+    Name = namer('PlotMaziar', 'Advec', elapsed, optimizer= Optimizer, it = Epochs, lr = lr)
     savefig('./Figures/{}'.format(Name))  
 
     plot_aux(U_pred, x, t, ('diff', 'previsto', 'instantes'), 'SLICEAdvec', elapsed,\

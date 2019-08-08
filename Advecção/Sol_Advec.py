@@ -51,13 +51,14 @@ class Advec:
         solver.bc_upper[0] = pyclaw.BC.extrap
 
         ## -- Domínio -- ##
-        domain = pyclaw.Domain([self.x0], [self.xf], [self.points])
+        x = pyclaw.Dimension(self.x0, self.xf, self.points)
+        domain = pyclaw.Domain((x))
 
         ## -- Aplicando a Solução -- ##
         solution = pyclaw.Solution(solver.num_eqn, domain)
         state = solution.state
 
-        xc = state.grid.p_centers[0]
+        xc = state.grid.c_centers[0]
 
         ## -- Condições iniciais -- ##
 

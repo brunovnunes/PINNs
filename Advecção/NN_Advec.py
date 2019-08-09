@@ -142,7 +142,7 @@ def RunNN():
     N_f = 10000
     layers = [2, 20, 20, 20, 20, 20, 20, 20, 20, 1]
    
-    x = np.loadtxt('./Data/eixo[-1x1].txt').flatten()[:,None]
+    x = np.loadtxt('./Data/eixo[-1.0x1.0].txt').flatten()[:,None]
     t = np.loadtxt('./Data/tempo_tf1.txt').flatten()[:,None]
     Exac = np.loadtxt('./Data/Sol_Advec_frames-100_time-1.txt')
     

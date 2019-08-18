@@ -43,16 +43,16 @@ def plot_aux(Pred, X, T, method, model, train, optimizer = 'default', it = 0, Ex
             plt.plot(X, Exact[len(T)-1], '-', linewidth=3)
             plt.plot(X, Pred[len(T)-1], '--', color = 'k', linewidth=3)
             plt.title('Comportamento do sistema em diferentes instantes')
-            plt.legend((
-                        'Exato em t ={:.2f}'.format(T[int(len(T)*0.25)]),\
-                        'Previsto em t ={:.2f}'.format(T[int(len(T)*0.25)]),\
-                        'Exato em t ={:.2f}'.format(T[int(len(T)*0.5)]),\
-                        'Previsto em t ={:.2f}'.format(T[int(len(T)*0.5)]),\
-                        'Exato em t ={:.2f}'.format(T[int(len(T)*0.75)]),\
-                        'Previsto em t ={:.2f}'.format(T[int(len(T)*0.75)]),\
-                        'Exato em t ={:.2f}'.format(T[len(T)-1]),\
-                        'Previsto em t ={:.2f}'.format(T[len(T)-1])
-                        ))
+            #plt.legend((
+            #            'Exato em t ={:.2f}'.format(T[int(len(T)*0.25)]),\
+            #            'Previsto em t ={:.2f}'.format(T[int(len(T)*0.25)]),\
+            #            'Exato em t ={:.2f}'.format(T[int(len(T)*0.5)]),\
+            #            'Previsto em t ={:.2f}'.format(T[int(len(T)*0.5)]),\
+            #            'Exato em t ={:.2f}'.format(T[int(len(T)*0.75)]),\
+            #            'Previsto em t ={:.2f}'.format(T[int(len(T)*0.75)]),\
+            #            'Exato em t ={:.2f}'.format(T[len(T)-1]),\
+            #            'Previsto em t ={:.2f}'.format(T[len(T)-1])
+            #            ))
 
             nome = namer(method[i], model, train, optimizer, it, lr)
             plt.savefig('./Figures/{}.png'.format(nome), dpi=300)

@@ -8,6 +8,7 @@ from numpy import savetxt
 from numpy import loadtxt
 from numpy import linspace
 from numpy import array
+from numpy import exp
 from numpy import sin
 from numpy import pi
 
@@ -44,31 +45,39 @@ class Advec:
     
     def Solve_Advec(self):
         
-        solver = pyclaw.ClawSolver1D(riemann.advection_1D)
+        solver = pyclaw.SharpClawSolver1D(riemann.advection_1D_py.advection_1D)
+        solver.weno_order = 5
+        solver.time_integrator = 'SSP104'
+        
+        solver.kernel_language = 'Python'
 
         ## -- Condições de Contorno -- ##
-        solver.bc_lower[0] = pyclaw.BC.extrap
-        solver.bc_upper[0] = pyclaw.BC.extrap
+        solver.bc_lower[0] = 0
+        solver.bc_upper[0] = 0
 
         ## -- Domínio -- ##
-        x = pyclaw.Dimension(self.x0, self.xf, self.points)
+        x = pyclaw.Dimension(self.x0, self.xf, self.points, name='x')
         domain = pyclaw.Domain((x))
 
         ## -- Aplicando a Solução -- ##
-        solution = pyclaw.Solution(solver.num_eqn, domain)
-        state = solution.state
+        state = pyclaw.State(domain, solver.num_eqn)
 
-        xc = state.grid.c_centers[0]
+        xc = state.grid.x.centers
 
         ## -- Condições iniciais -- ##
 
-        state.q[0,:] = -sin(pi * xc)
+        state.q[0,:] = exp(-0.5*(xc/0.1)**2) 
+        #state.q[0,:] = -sin(pi*xc)
+        #state.q[0,xc<=1] = xc[xc<=1]
+        #state.q[0,xc>1] = 2-xc[xc>1]
+        #state.q[0,xc>2] = 0*xc[xc>2]
         state.problem_data['u'] = 1.0 # Para definir se utiliza-se entropy fix (?)
+	
 
         ## -- Iniciando o controlador da simulação -- ##
         controller = pyclaw.Controller()
         controller.outdid = './Advec/'
-        controller.solution = solution
+        controller.solution = pyclaw.Solution(state, domain)
         controller.solver = solver
         controller.num_output_times = self.frames # número de quadros da simulação
         controller.tfinal = self.tf # tempo total da simulação

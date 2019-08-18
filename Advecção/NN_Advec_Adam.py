@@ -148,7 +148,7 @@ def RunNN(Epochs = 10, Optimizer = 'Adam', lr=0.001):
     #Epoch = input('Insira o número de Epochs: ')
     #Epochs = int(Epoch)
 
-    x = np.loadtxt('./Data/eixo[-1.0x1.0].txt').flatten()[:,None]
+    x = np.loadtxt('./Data/eixo[-1x1].txt').flatten()[:,None]
     t = np.loadtxt('./Data/tempo_tf1.txt').flatten()[:,None]
     Exac = np.loadtxt('./Data/Sol_Advec_frames-100_time-1.txt')
     
@@ -284,7 +284,7 @@ def RunNN(Epochs = 10, Optimizer = 'Adam', lr=0.001):
     Name = namer('PlotMaziar', 'Advec', elapsed, optimizer= Optimizer, it = Epochs, lr = lr)
     savefig('./Figures/{}'.format(Name))  
 
-    plot_aux(U_pred, x, t, ('diff', 'previsto'), 'SLICEAdvec', elapsed,\
+    plot_aux(U_pred, x, t, ('diff', 'previsto','instantes'), 'Advec', elapsed,\
              Exact = Exact, optimizer = Optimizer, it = Epochs, lr = lr)
     
     print('Terminado')

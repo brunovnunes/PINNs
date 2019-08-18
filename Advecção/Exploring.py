@@ -10,7 +10,7 @@ Explore = float(Explore)
 U_pred = loadtxt('./Data/NN_Export/NN_treino({:.1f})_Advec_DadosPreditos.txt'.format(Explore))
 Exact  = loadtxt('./Data/NN_Export/NN_treino({:.1f})_Advec_DadosExatos.txt'.format(Explore))
 
-eixoX = loadtxt('./Data/eixo[-1.0x1.0].txt')
+eixoX = loadtxt('./Data/eixo[-1x1].txt')
 eixoT = loadtxt('./Data/tempo_tf1.txt')
 
 

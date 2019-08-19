@@ -67,7 +67,8 @@ class PhysicsInformedNN:
                                                                            'maxfun': 50000,
                                                                            'maxcor': 50,
                                                                            'maxls': 50,
-                                                                           'ftol' : 1.0 * np.finfo(float).eps})
+                                                                           'ftol' : 1.0 * np.finfo(float).eps,
+                                                                           'disp': True})
         
         init = tf.global_variables_initializer()
         self.sess.run(init)
@@ -136,8 +137,8 @@ class PhysicsInformedNN:
                
         return u_star, f_star
     
-#if __name__ == "__main__": 
-def RunNN():
+if __name__ == "__main__": 
+#def RunNN():
     nu = 0.01/np.pi
     noise = 0.0
 

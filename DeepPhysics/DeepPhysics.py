@@ -120,8 +120,8 @@ class DeepHPM:
         self.idn_u_optimizer = tf.contrib.opt.ScipyOptimizerInterface(self.idn_u_loss,
                                var_list = self.u_weights + self.u_biases,
                                method = 'L-BFGS-B',
-                               options = {'maxiter': 50000,
-                                          'maxfun': 50000,
+                               options = {'maxiter': 500,
+                                          'maxfun': 500,
                                           'maxcor': 50,
                                           'maxls': 50,
                                           'ftol': 1.0*np.finfo(float).eps})
@@ -129,8 +129,8 @@ class DeepHPM:
         self.idn_f_optimizer = tf.contrib.opt.ScipyOptimizerInterface(self.idn_f_loss,
                                var_list = self.pde_weights + self.pde_biases,
                                method = 'L-BFGS-B',
-                               options = {'maxiter': 50000,
-                                          'maxfun': 50000,
+                               options = {'maxiter': 500,
+                                          'maxfun': 500,
                                           'maxcor': 50,
                                           'maxls': 50,
                                           'ftol': 1.0*np.finfo(float).eps})
@@ -281,8 +281,8 @@ class DeepHPM:
         self.sol_optimizer = tf.contrib.opt.ScipyOptimizerInterface(self.sol_loss,
                              var_list = self.weights + self.biases,
                              method = 'L-BFGS-B',
-                             options = {'maxiter': 50000,
-                                        'maxfun': 50000,
+                             options = {'maxiter': 500,
+                                        'maxfun': 500,
                                         'maxcor': 50,
                                         'maxls': 50,
                                         'ftol': 1.0*np.finfo(float).eps})
@@ -362,11 +362,11 @@ if __name__ == "__main__":
     
     ### Load Data ###
     
-    data_idn = np.loadtxt('../BurgersViscoso/Data/Sol_BurgersVis_nu0.003183098861837907_nel100x256_hermite400.txt')
+    #data_idn = np.loadtxt('../BurgersViscoso/Data/Sol_BurgersVis_nu0.003183098861837907_nel100x256_hermite400.txt')
     
-    t_idn = data_idn['t'].flatten()[:,None]
-    x_idn = data_idn['x'].flatten()[:,None]
-    Exact_idn = np.real(data_idn['usol'])
+    t_idn = np.loadtxt('../BurgersViscoso/Data/tempo.txt').flatten()[:,None]
+    x_idn = np.loadtxt('../BurgersViscoso/Data/eixo.txt').flatten()[:,None]
+    Exact_idn = np.loadtxt('../BurgersViscoso/Data/Sol_BurgersVis_nu0.003183098861837907_nel100x256_hermite400.txt')
     
     T_idn, X_idn = np.meshgrid(t_idn,x_idn)
     
@@ -383,11 +383,11 @@ if __name__ == "__main__":
     
     #
     
-    data_sol = np.loadtxt('../BurgersViscoso/Data/Sol_BurgersVis_nu0.003183098861837907_nel100x256_hermite400.txt')
+    #data_sol = np.loadtxt('../BurgersViscoso/Data/Sol_BurgersVis_nu0.003183098861837907_nel100x256_hermite400.txt')
     
-    t_sol = data_sol['t'].flatten()[:,None]
-    x_sol = data_sol['x'].flatten()[:,None]
-    Exact_sol = np.real(data_sol['usol'])
+    t_sol = np.loadtxt('../BurgersViscoso/Data/tempo.txt').flatten()[:,None]
+    x_sol = np.loadtxt('../BurgersViscoso/Data/eixo.txt').flatten()[:,None]
+    Exact_sol = np.loadtxt('../BurgersViscoso/Data/Sol_BurgersVis_nu0.003183098861837907_nel100x256_hermite400.txt')
     
     T_sol, X_sol = np.meshgrid(t_sol,x_sol)
     
@@ -438,9 +438,9 @@ if __name__ == "__main__":
                     lb_sol, ub_sol)
         
     # Train the identifier
-    model.idn_u_train(N_iter=0)
+    model.idn_u_train(N_iter=100)
         
-    model.idn_f_train(N_iter=0)
+    model.idn_f_train(N_iter=100)
     
     u_pred_identifier, f_pred_identifier = model.idn_predict(t_idn_star, x_idn_star)
     
@@ -450,7 +450,7 @@ if __name__ == "__main__":
     ### Solution ###
     
     # Train the solver
-    model.sol_train(N_iter=0)
+    model.sol_train(N_iter=100)
         
     u_pred, f_pred = model.sol_predict(t_sol_star, x_sol_star)
     

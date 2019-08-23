@@ -120,8 +120,8 @@ class DeepHPM:
         self.idn_u_optimizer = tf.contrib.opt.ScipyOptimizerInterface(self.idn_u_loss,
                                var_list = self.u_weights + self.u_biases,
                                method = 'L-BFGS-B',
-                               options = {'maxiter': 500,
-                                          'maxfun': 500,
+                               options = {'maxiter': 50000,
+                                          'maxfun': 50000,
                                           'maxcor': 50,
                                           'maxls': 50,
                                           'ftol': 1.0*np.finfo(float).eps})
@@ -129,8 +129,8 @@ class DeepHPM:
         self.idn_f_optimizer = tf.contrib.opt.ScipyOptimizerInterface(self.idn_f_loss,
                                var_list = self.pde_weights + self.pde_biases,
                                method = 'L-BFGS-B',
-                               options = {'maxiter': 500,
-                                          'maxfun': 500,
+                               options = {'maxiter': 50000,
+                                          'maxfun': 50000,
                                           'maxcor': 50,
                                           'maxls': 50,
                                           'ftol': 1.0*np.finfo(float).eps})
@@ -281,8 +281,8 @@ class DeepHPM:
         self.sol_optimizer = tf.contrib.opt.ScipyOptimizerInterface(self.sol_loss,
                              var_list = self.weights + self.biases,
                              method = 'L-BFGS-B',
-                             options = {'maxiter': 500,
-                                        'maxfun': 500,
+                             options = {'maxiter': 50000,
+                                        'maxfun': 50000,
                                         'maxcor': 50,
                                         'maxls': 50,
                                         'ftol': 1.0*np.finfo(float).eps})
@@ -438,9 +438,9 @@ if __name__ == "__main__":
                     lb_sol, ub_sol)
         
     # Train the identifier
-    model.idn_u_train(N_iter=100)
+    model.idn_u_train(N_iter=0)
         
-    model.idn_f_train(N_iter=100)
+    model.idn_f_train(N_iter=0)
     
     u_pred_identifier, f_pred_identifier = model.idn_predict(t_idn_star, x_idn_star)
     
@@ -450,7 +450,8 @@ if __name__ == "__main__":
     ### Solution ###
     
     # Train the solver
-    model.sol_train(N_iter=100)
+    start = time.time()
+    model.sol_train(N_iter=0)
         
     u_pred, f_pred = model.sol_predict(t_sol_star, x_sol_star)
     
@@ -462,7 +463,8 @@ if __name__ == "__main__":
     print('Error u (idn): %e' % (error_u_idn))
 
     U_pred = griddata(X_sol_star, u_pred.flatten(), (T_sol, X_sol), method='cubic')
-    
+    end = time.time()
+    elapsed = end - start
     ######################################################################
     ############################# Plotting ###############################
     ######################################################################    
@@ -505,4 +507,4 @@ if __name__ == "__main__":
     line = np.linspace(lb_sol[1], ub_sol[1], 2)[:,None]
     ax.plot(t_idn[index]*np.ones((2,1)), line, 'w-', linewidth = 1)
     
-    savefig('./Figures/Burgers')
+    savefig('./Figures/Burgers_{:.1f}s'.format(elapsed))

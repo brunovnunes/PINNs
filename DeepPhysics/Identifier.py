@@ -21,7 +21,7 @@ tf.set_random_seed(1234)
 
 class PhysicsInformedNN:
     # Initialize the class
-    def __init__(self, X, u, layers, lb, ub):
+    def __init__(self, X, u, layers, lb, ub, method):
         
         self.lb = lb
         self.ub = ub
@@ -32,6 +32,7 @@ class PhysicsInformedNN:
         
         self.layers = layers
         
+        self.method = method
         # Initialize NNs
         self.weights, self.biases = self.initialize_NN(layers)
         
@@ -102,14 +103,23 @@ class PhysicsInformedNN:
         return u
     
     def net_f(self, x, t):
-        lambda_1 = self.lambda_1        
-        lambda_2 = tf.exp(self.lambda_2)
-        u = self.net_u(x,t)
-        u_t = tf.gradients(u, t)[0]
-        u_x = tf.gradients(u, x)[0]
-        u_xx = tf.gradients(u_x, x)[0]
-        f = u_t + lambda_1*u*u_x - lambda_2*u_xx
-        
+        if self.method ==  'Burgers':
+                
+            lambda_1 = self.lambda_1        
+            lambda_2 = tf.exp(self.lambda_2)
+            u = self.net_u(x,t)
+            u_t = tf.gradients(u, t)[0]
+            u_x = tf.gradients(u, x)[0]
+            u_xx = tf.gradients(u_x, x)[0]
+            f = u_t + lambda_1*u*u_x - lambda_2*u_xx
+        elif self.method == 'Advec':
+
+            lambda_1 = self.lambda_1        
+            u = self.net_u(x,t)
+            u_t = tf.gradients(u, t)[0]
+            u_x = tf.gradients(u, x)[0]
+            f = u_t + lambda_1*u_x
+
         return f
     
     def callback(self, loss, lambda_1, lambda_2):
@@ -156,6 +166,7 @@ if __name__ == "__main__":
     N_u = 2000
     layers = [2, 20, 20, 20, 20, 20, 20, 20, 20, 1]
     
+    method = 'Burgers'
     #data = scipy.io.loadmat('../Data/burgers_shock.mat')
     
     t = np.loadtxt('../Advecção/Data/tempo_tf1.txt').flatten()[:,None]
@@ -183,7 +194,9 @@ if __name__ == "__main__":
     X_u_train = X_star[idx,:]
     u_train = u_star[idx,:]
     
-    model = PhysicsInformedNN(X_u_train, u_train, layers, lb, ub)
+    model = PhysicsInformedNN(X_u_train, u_train, layers, lb, ub, method)
+    
+    start = time.time()
     model.train(0)
     
     u_pred, f_pred = model.predict(X_star)
@@ -224,7 +237,9 @@ if __name__ == "__main__":
     print('Error lambda_1: %f%%' % (error_lambda_1_noisy))
     print('Error lambda_2: %f%%' % (error_lambda_2_noisy))                           
 
- 
+    end = time.time()
+    elapsed = end - start
+    
     ######################################################################
     ############################# Plotting ###############################
     ######################################################################    
@@ -261,8 +276,8 @@ if __name__ == "__main__":
     gs1.update(top=1-1.0/3.0-0.1, bottom=1.0-2.0/3.0, left=0.1, right=0.9, wspace=0.5)
     
     ax = plt.subplot(gs1[0, 0])
-    ax.plot(x,Exact[25,:], 'b-', linewidth = 2, label = 'Exact')       
-    ax.plot(x,U_pred[25,:], 'r--', linewidth = 2, label = 'Prediction')
+    ax.plot(x,Exact[25,:], 'b-', linewidth = 2, label = 'Exato')       
+    ax.plot(x,U_pred[25,:], 'r--', linewidth = 2, label = 'Predito')
     ax.set_xlabel('$x$')
     ax.set_ylabel('$u(t,x)$')    
     ax.set_title('$t = 0.25$', fontsize = 10)
@@ -271,8 +286,8 @@ if __name__ == "__main__":
     ax.set_ylim([-1.1,1.1])
     
     ax = plt.subplot(gs1[0, 1])
-    ax.plot(x,Exact[50,:], 'b-', linewidth = 2, label = 'Exact')       
-    ax.plot(x,U_pred[50,:], 'r--', linewidth = 2, label = 'Prediction')
+    ax.plot(x,Exact[50,:], 'b-', linewidth = 2, label = 'Exato')       
+    ax.plot(x,U_pred[50,:], 'r--', linewidth = 2, label = 'Predito')
     ax.set_xlabel('$x$')
     ax.set_ylabel('$u(t,x)$')
     ax.axis('square')
@@ -282,8 +297,8 @@ if __name__ == "__main__":
     ax.legend(loc='upper center', bbox_to_anchor=(0.5, -0.35), ncol=5, frameon=False)
     
     ax = plt.subplot(gs1[0, 2])
-    ax.plot(x,Exact[75,:], 'b-', linewidth = 2, label = 'Exact')       
-    ax.plot(x,U_pred[75,:], 'r--', linewidth = 2, label = 'Prediction')
+    ax.plot(x,Exact[75,:], 'b-', linewidth = 2, label = 'Exato')       
+    ax.plot(x,U_pred[75,:], 'r--', linewidth = 2, label = 'Predito')
     ax.set_xlabel('$x$')
     ax.set_ylabel('$u(t,x)$')
     ax.axis('square')
@@ -292,20 +307,20 @@ if __name__ == "__main__":
     ax.set_title('$t = 0.75$', fontsize = 10)
     
     ####### Row 3: Identified PDE ##################    
-    #gs2 = gridspec.GridSpec(1, 3)
-    #gs2.update(top=1.0-2.0/3.0, bottom=0, left=0.0, right=1.0, wspace=0.0)
+    gs2 = gridspec.GridSpec(1, 3)
+    gs2.update(top=1.0-2.0/3.0, bottom=0, left=0.0, right=1.0, wspace=0.0)
     
-    #ax = plt.subplot(gs2[:, :])
-    #ax.axis('off')
-    #s1 = r'$\begin{tabular}{ |c|c| }  \hline Correct PDE & $u_t + u u_x - 0.0031831 u_{xx} = 0$ \\  \hline Identified PDE (clean data) & '
-    #s2 = r'$u_t + %.5f u u_x - %.7f u_{xx} = 0$ \\  \hline ' % (lambda_1_value, lambda_2_value)
-    #s3 = r'Identified PDE (1\% noise) & '
-    #s4 = r'$u_t + %.5f u u_x - %.7f u_{xx} = 0$  \\  \hline ' % (lambda_1_value_noisy, lambda_2_value_noisy)
-    #s5 = r'\end{tabular}$'
-    #s = s1+s2+s3+s4+s5
-    #ax.text(0.1,0.1,s)
+    ax = plt.subplot(gs2[:, :])
+    ax.axis('off')
+    s1 = r'$\begin{tabular}{ |c|c| }  \hline Correct PDE & $u_t + u u_x - 0.0031831 u_{xx} = 0$ \\  \hline Identified PDE (clean data) & '
+    s2 = r'$u_t + {:.5f} u u_x - {:.7f} u_{xx} = 0$ \\  \hline '.format(lambda_1_value, lambda_2_value)
+    s3 = r'Identified PDE (1\% noise) & '
+    s4 = r'$u_t + {:.5f} u u_x - {:.7f} u_{xx} = 0$  \\  \hline '.format(lambda_1_value_noisy, lambda_2_value_noisy)
+    s5 = r'\end{tabular}$'
+    s = s1+s2+s3+s4+s5
+    ax.text(0.1,0.1,s)
         
-    savefig('./Figures/Advecção_teste')  
+    savefig('./Figures/Burgers_Teste')  
     
 
 

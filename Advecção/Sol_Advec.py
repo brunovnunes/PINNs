@@ -8,9 +8,7 @@ from numpy import savetxt
 from numpy import loadtxt
 from numpy import linspace
 from numpy import array
-from numpy import exp
-from numpy import sin
-from numpy import pi
+from numpy import exp, sin, pi
 
 class Advec:
     
@@ -45,6 +43,7 @@ class Advec:
     
     def Solve_Advec(self):
         
+        ## -- Iniciando o Solver -- ##
         solver = pyclaw.SharpClawSolver1D(riemann.advection_1D_py.advection_1D)
         solver.weno_order = 5
         solver.time_integrator = 'SSP104'

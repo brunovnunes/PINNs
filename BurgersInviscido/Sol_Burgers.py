@@ -8,8 +8,7 @@ from numpy import savetxt
 from numpy import loadtxt
 from numpy import linspace
 from numpy import array
-from numpy import sin
-from numpy import pi 
+from numpy import sin, pi
 
 class Burgers:
 
@@ -37,16 +36,20 @@ class Burgers:
     
     def Solve_Burgers(self):
 
-        solver = pyclaw.ClawSolver1D(riemann.burgers_1D)
+        solver = pyclaw.SharpClawSolver1D(riemann.burgers_1D_py.burgers_1D)
+        solver.weno_order = 5
+        solver.time_integrator = 'SSP104'
+        
+        solver.kernel_language = 'Python'
 
         ## -- Domínio -- ##
-        domain = pyclaw.Domain([-self.x0], [self.x0], [self.points])
+        x = pyclaw.Dimension(-self.x0, self.x0, self.points, name='x')
+        domain = pyclaw.Domain((x))
 
         ## -- Aplicando a Solução -- ##
-        solution = pyclaw.Solution(solver.num_eqn, domain)
-        state = solution.state
-
-        xc = state.grid.p_centers[0]
+        state = pyclaw.State(domain, solver.num_eqn)
+        
+        xc = state.grid.x.centers
 
         ## -- Condições iniciais -- ##
 
@@ -55,7 +58,7 @@ class Burgers:
 
         ## -- Iniciando o controlador da simulação -- ##
         controller = pyclaw.Controller()
-        controller.solution = solution
+        controller.solution = pyclaw.Solution(state, domain)
         controller.solver = solver
         controller.num_output_times = self.frames # número de frames da simulação
         controller.tfinal = self.tf # tempo total da simulação
@@ -112,30 +115,30 @@ class Burgers:
         return x_i, t_i
 
 
-def Sample(self, step):
+    def Sample(self, step):
 
-        """
-        Função que realiza uma amostragem dos pontos para 
-        contornar problemas de dimensão do Pyclaw.
+            """
+            Função que realiza uma amostragem dos pontos para 
+            contornar problemas de dimensão do Pyclaw.
 
-        Argumentos
-        =========
-            step : integer
-                Espaçamento entre as amostras do conjunto original
-        !! IMPORTANTE !!
-                        Esta função sobrescreve os arquivos
-                        exportados originalmente pelo solver.
-        """
-        X = loadtxt('./Data/Sol_Bur_frames-{}_time-{}.txt'.format(self.frames, self.tf))
-        Xaxis = loadtxt('./Data/eixo[-{}x{}].txt'.format(self.x0, self.x0))
-        
-        X_ = X[:,5:]
-        X_sampled = array([X_[:, i] for i in range(0,self.points, step)]).T
-        Xaxis_sampled = array([Xaxis[i] for i in range(0,self.points, step)])
+            Argumentos
+            =========
+                step : integer
+                    Espaçamento entre as amostras do conjunto original
+            !! IMPORTANTE !!
+                            Esta função sobrescreve os arquivos
+                            exportados originalmente pelo solver.
+            """
+            X = loadtxt('./Data/Sol_Bur_frames-{}_time-{}.txt'.format(self.frames, self.tf))
+            Xaxis = loadtxt('./Data/eixo[-{}x{}].txt'.format(self.x0, self.x0))
+            
+            X_ = X[:,5:]
+            X_sampled = array([X_[:, i] for i in range(0,self.points, step)]).T
+            Xaxis_sampled = array([Xaxis[i] for i in range(0,self.points, step)])
 
-        nameX = './Data/Sol_Bur_frames-{}_time-{}.txt'.format(self.frames, self.tf)
-        savetxt(nameX, X_sampled)
-        nameAxis = './Data/eixo[-{}x{}].txt'.format(self.x0, self.x0)
-        savetxt(nameAxis, Xaxis_sampled)
+            nameX = './Data/Sol_Bur_frames-{}_time-{}.txt'.format(self.frames, self.tf)
+            savetxt(nameX, X_sampled)
+            nameAxis = './Data/eixo[-{}x{}].txt'.format(self.x0, self.x0)
+            savetxt(nameAxis, Xaxis_sampled)
 
-        return X_sampled, Xaxis_sampled
+            return X_sampled, Xaxis_sampled

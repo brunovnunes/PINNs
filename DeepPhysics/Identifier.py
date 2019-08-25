@@ -158,12 +158,13 @@ if __name__ == "__main__":
     
     #data = scipy.io.loadmat('../Data/burgers_shock.mat')
     
-    t = np.loadtxt('../BurgersViscoso/Data/tempo.txt').flatten()[:,None]
-    x = np.loadtxt('../BurgersViscoso/Data/eixo.txt').flatten()[:,None]
+    t = np.loadtxt('../Advecção/Data/tempo_tf1.txt').flatten()[:,None]
+    x = np.loadtxt('../Advecção/Data/eixo[-1x1].txt').flatten()[:,None]
 
     ### Transpor ou não transpor eis a questão ####
-    Exact = np.loadtxt('../BurgersViscoso/Data/Sol_BurgersVis_nu0.003183098861837907_nel100x256_hermite400.txt')
-    
+    Exato = np.loadtxt('../Advecção/Data/Sol_Advec_frames-100_time-1.txt')
+    Exact = Exato[:, 5:]    
+
     X, T = np.meshgrid(x,t)
     
     X_star = np.hstack((X.flatten()[:,None], T.flatten()[:,None]))
@@ -187,7 +188,7 @@ if __name__ == "__main__":
     
     u_pred, f_pred = model.predict(X_star)
             
-    error_u = np.linalg.norm(u_star-u_pred,2)/np.linalg.norm(u_star,2)
+    #error_u = np.linalg.norm(u_star-u_pred,2)/np.linalg.norm(u_star,2)
     
     U_pred = griddata(X_star, u_pred.flatten(), (X, T), method='cubic')
         
@@ -198,7 +199,7 @@ if __name__ == "__main__":
     error_lambda_1 = np.abs(lambda_1_value - 1.0)*100
     error_lambda_2 = np.abs(lambda_2_value - nu)/nu * 100
     
-    print('Error u: %e' % (error_u))    
+    #print('Error u: %e' % (error_u))    
     print('Error l1: %.5f%%' % (error_lambda_1))                             
     print('Error l2: %.5f%%' % (error_lambda_2))  
     
@@ -291,20 +292,20 @@ if __name__ == "__main__":
     ax.set_title('$t = 0.75$', fontsize = 10)
     
     ####### Row 3: Identified PDE ##################    
-    gs2 = gridspec.GridSpec(1, 3)
-    gs2.update(top=1.0-2.0/3.0, bottom=0, left=0.0, right=1.0, wspace=0.0)
+    #gs2 = gridspec.GridSpec(1, 3)
+    #gs2.update(top=1.0-2.0/3.0, bottom=0, left=0.0, right=1.0, wspace=0.0)
     
-    ax = plt.subplot(gs2[:, :])
-    ax.axis('off')
-    s1 = r'$\begin{tabular}{ |c|c| }  \hline Correct PDE & $u_t + u u_x - 0.0031831 u_{xx} = 0$ \\  \hline Identified PDE (clean data) & '
-    s2 = r'$u_t + %.5f u u_x - %.7f u_{xx} = 0$ \\  \hline ' % (lambda_1_value, lambda_2_value)
-    s3 = r'Identified PDE (1\% noise) & '
-    s4 = r'$u_t + %.5f u u_x - %.7f u_{xx} = 0$  \\  \hline ' % (lambda_1_value_noisy, lambda_2_value_noisy)
-    s5 = r'\end{tabular}$'
-    s = s1+s2+s3+s4+s5
-    ax.text(0.1,0.1,s)
+    #ax = plt.subplot(gs2[:, :])
+    #ax.axis('off')
+    #s1 = r'$\begin{tabular}{ |c|c| }  \hline Correct PDE & $u_t + u u_x - 0.0031831 u_{xx} = 0$ \\  \hline Identified PDE (clean data) & '
+    #s2 = r'$u_t + %.5f u u_x - %.7f u_{xx} = 0$ \\  \hline ' % (lambda_1_value, lambda_2_value)
+    #s3 = r'Identified PDE (1\% noise) & '
+    #s4 = r'$u_t + %.5f u u_x - %.7f u_{xx} = 0$  \\  \hline ' % (lambda_1_value_noisy, lambda_2_value_noisy)
+    #s5 = r'\end{tabular}$'
+    #s = s1+s2+s3+s4+s5
+    #ax.text(0.1,0.1,s)
         
-    savefig('./figures/Burgers_identification')  
+    savefig('./Figures/Advecção_teste')  
     
 
 

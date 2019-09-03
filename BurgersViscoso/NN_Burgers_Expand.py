@@ -167,12 +167,12 @@ if __name__ == "__main__":
     lb = X_star.min(0)
     ub = X_star.max(0)    
         
-    xx1 = np.hstack((X[0:1,:80].T, T[0:1,:80].T))
-    uu1 = Exact[0:1,:80].T
-    xx2 = np.hstack((X[:,0:1], T[:,0:1]))
-    uu2 = Exact[:,0:1]
-    xx3 = np.hstack((X[:,79:80], T[:,79:80]))
-    uu3 = Exact[:,79:80]
+    xx1 = np.hstack((X[0:1,:].T, T[0:1,:].T))
+    uu1 = Exact[0:1,:].T
+    xx2 = np.hstack((X[:50,0:1], T[:50,0:1]))
+    uu2 = Exact[:50,0:1]
+    xx3 = np.hstack((X[:50,-1:], T[:50,-1:]))
+    uu3 = Exact[:50,-1:]
     
     X_u_train = np.vstack([xx1, xx2, xx3])
     X_f_train = lb + (ub-lb)*lhs(2, N_f)

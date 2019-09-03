@@ -159,13 +159,13 @@ if __name__ == "__main__":
     ub = X_star.max(0)    
     import ipdb
 
-    xx1 = np.hstack((X[0:1,:60].T, T[0:1,:60].T)) # Dados da cond. inicial x[-1,1]
-    uu1 = Exact[0:1,:60].T
+    xx1 = np.hstack((X[0:1,:].T, T[0:1,:].T)) # Dados da cond. inicial x[-1,1]
+    uu1 = Exact[0:1,:].T
     ipdb.set_trace()
     xx2 = np.hstack((X[:,0:1], T[:,0:1])) # Dados ao longo do tempo para x=-1
     uu2 = Exact[:,0:1]
     xx3 = np.hstack((X[:,59:60], T[:,59:60])) # Dados ao longo do tempo para x=1
-    uu3 = Exact[:,-1:]
+    uu3 = Exact[:,59:60]
     
     X_u_train = np.vstack([xx1, xx2, xx3]) ## Nesta linha estamos definindo quais serão os pontos
     #dos dados fornecidos, os quais utilizaremos no treinamento da rede neural. Temos  300 dados,

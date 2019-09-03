@@ -166,15 +166,19 @@ if __name__ == "__main__":
     N_u = 2000
     layers = [2, 20, 20, 20, 20, 20, 20, 20, 20, 1]
     
-    method = 'Burgers'
-    #data = scipy.io.loadmat('../Data/burgers_shock.mat')
+    method = 'Advec'
     
-    t = np.loadtxt('../Advecção/Data/tempo_tf1.txt').flatten()[:,None]
-    x = np.loadtxt('../Advecção/Data/eixo[-1x1].txt').flatten()[:,None]
+    
+    t = np.loadtxt('../Advecção/Data/Triangular/tempo_tf1.txt').flatten()[:,None]
+    x = np.loadtxt('../Advecção/Data/Triangular/eixo[0x3].txt').flatten()[:,None]
 
-    ### Transpor ou não transpor eis a questão ####
-    Exato = np.loadtxt('../Advecção/Data/Sol_Advec_frames-100_time-1.txt')
-    Exact = Exato[:, 5:]    
+    ### !!IMPORTANTE!! ###
+    # Como os solvers do Burgers Viscoso e do Clawpack exportam os dados
+    # de maneira diferente, DEVEMOS transpor os dados para o Burgers Viscoso
+    # e NÃO TRANSPOR para os modelos do Clawpack.
+
+    Exato = np.loadtxt('../Advecção/Data/Triangular/Sol_Advec_frames-101_time-1.txt')
+    Exact = Exato[:, 5:]
 
     X, T = np.meshgrid(x,t)
     
@@ -222,7 +226,7 @@ if __name__ == "__main__":
     noise = 0.01        
     u_train = u_train + noise*np.std(u_train)*np.random.randn(u_train.shape[0], u_train.shape[1])
         
-    model = PhysicsInformedNN(X_u_train, u_train, layers, lb, ub)
+    model = PhysicsInformedNN(X_u_train, u_train, layers, lb, ub, method)
     model.train(100)
     
     u_pred, f_pred = model.predict(X_star)
@@ -240,6 +244,8 @@ if __name__ == "__main__":
     end = time.time()
     elapsed = end - start
     
+    print (elapsed)
+
     ######################################################################
     ############################# Plotting ###############################
     ######################################################################    
@@ -282,8 +288,8 @@ if __name__ == "__main__":
     ax.set_ylabel('$u(t,x)$')    
     ax.set_title('$t = 0.25$', fontsize = 10)
     ax.axis('square')
-    ax.set_xlim([-1.1,1.1])
-    ax.set_ylim([-1.1,1.1])
+    ax.set_xlim([-0.1,3.1])
+    ax.set_ylim([-0.1,1.1])
     
     ax = plt.subplot(gs1[0, 1])
     ax.plot(x,Exact[50,:], 'b-', linewidth = 2, label = 'Exato')       
@@ -291,8 +297,8 @@ if __name__ == "__main__":
     ax.set_xlabel('$x$')
     ax.set_ylabel('$u(t,x)$')
     ax.axis('square')
-    ax.set_xlim([-1.1,1.1])
-    ax.set_ylim([-1.1,1.1])
+    ax.set_xlim([-0.1,3.1])
+    ax.set_ylim([-0.1,1.1])
     ax.set_title('$t = 0.50$', fontsize = 10)
     ax.legend(loc='upper center', bbox_to_anchor=(0.5, -0.35), ncol=5, frameon=False)
     
@@ -302,8 +308,8 @@ if __name__ == "__main__":
     ax.set_xlabel('$x$')
     ax.set_ylabel('$u(t,x)$')
     ax.axis('square')
-    ax.set_xlim([-1.1,1.1])
-    ax.set_ylim([-1.1,1.1])    
+    ax.set_xlim([-0.1,3.1])
+    ax.set_ylim([-0.1,1.1])    
     ax.set_title('$t = 0.75$', fontsize = 10)
     
     ####### Row 3: Identified PDE ##################    
@@ -313,14 +319,14 @@ if __name__ == "__main__":
     ax = plt.subplot(gs2[:, :])
     ax.axis('off')
     s1 = r'$\begin{tabular}{ |c|c| }  \hline Correct PDE & $u_t + u u_x - 0.0031831 u_{xx} = 0$ \\  \hline Identified PDE (clean data) & '
-    s2 = r'$u_t + {:.5f} u u_x - {:.7f} u_{xx} = 0$ \\  \hline '.format(lambda_1_value, lambda_2_value)
+    s2 = r'$u_t + {} u u_x - {} uxx = 0$ \\  \hline '.format(lambda_1_value, lambda_2_value)
     s3 = r'Identified PDE (1\% noise) & '
-    s4 = r'$u_t + {:.5f} u u_x - {:.7f} u_{xx} = 0$  \\  \hline '.format(lambda_1_value_noisy, lambda_2_value_noisy)
+    s4 = r'$u_t + {} u u_x - {} uxx = 0$  \\ '.format(lambda_1_value_noisy, lambda_2_value_noisy)
     s5 = r'\end{tabular}$'
     s = s1+s2+s3+s4+s5
     ax.text(0.1,0.1,s)
         
-    savefig('./Figures/Burgers_Teste')  
+    savefig('./Figures/Advecção_com_CI_Trianguar')  
     
 
 

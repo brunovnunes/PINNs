@@ -140,7 +140,7 @@ if __name__ == "__main__":
     vu = 1.0
     noise = 0.0        
 
-    N_u = 100
+    N_u = 50
     N_f = 10000
     layers = [2, 20, 20, 20, 20, 20, 20, 20, 20, 1]
    
@@ -159,20 +159,20 @@ if __name__ == "__main__":
     ub = X_star.max(0)    
     import ipdb
 
-    xx1 = np.hstack((X[0:1,:].T, T[0:1,:].T)) # Dados da cond. inicial x[-1,1]
-    uu1 = Exact[0:1,:].T
-    ipdb.set_trace()
-    xx2 = np.hstack((X[:,0:1], T[:,0:1])) # Dados ao longo do tempo para x=-1
-    uu2 = Exact[:,0:1]
-    xx3 = np.hstack((X[:,59:60], T[:,59:60])) # Dados ao longo do tempo para x=1
-    uu3 = Exact[:,59:60]
+    xx1 = np.hstack((X[0:1,:60].T, T[0:1,:60].T)) # Dados da cond. inicial x[-1,1]
+    uu1 = Exact[0:1,:60].T
+    #ipdb.set_trace()
+    #xx2 = np.hstack((X[:,0:1], T[:,0:1])) # Dados ao longo do tempo para x=-1
+    #uu2 = Exact[:,0:1]
+    #xx3 = np.hstack((X[:,79:80], T[:,79:80])) # Dados ao longo do tempo para x=1
+    #uu3 = Exact[:,79:80]
     
-    X_u_train = np.vstack([xx1, xx2, xx3]) ## Nesta linha estamos definindo quais serão os pontos
+    X_u_train = np.vstack([xx1]) ## Nesta linha estamos definindo quais serão os pontos
     #dos dados fornecidos, os quais utilizaremos no treinamento da rede neural. Temos  300 dados,
     #sendo alguns de t=0, e alguns de x[-10,10].
     X_f_train = lb + (ub-lb)*lhs(2, N_f)
     X_f_train = np.vstack((X_f_train, X_u_train))
-    u_train = np.vstack([uu1, uu2, uu3])
+    u_train = np.vstack([uu1])
     
     idx = np.random.choice(X_u_train.shape[0], N_u, replace=False)
     X_u_train = X_u_train[idx, :]
@@ -281,10 +281,10 @@ if __name__ == "__main__":
     ax.set_ylim([-1.1,1.1])    
     ax.set_title('$t = 0.75$', fontsize = 10)
 
-    Name = namer('PlotMaziar', 'Advec_lim0.2T', elapsed)
+    Name = namer('PlotMaziar', 'Advec_lim', elapsed)
     savefig('./Figures/{}'.format(Name))  
 
-    plot_aux(U_pred, x, t, ('diff', 'previsto','instantes'), 'Advec_lim80x', elapsed, Exact = Exact)
+    plot_aux(U_pred, x, t, ('diff', 'previsto','instantes'), 'Advec_lim', elapsed, Exact = Exact)
     
     print('Terminado')
 

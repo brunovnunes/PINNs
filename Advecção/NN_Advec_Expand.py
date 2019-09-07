@@ -154,18 +154,27 @@ if __name__ == "__main__":
     X_star = np.hstack((X.flatten()[:,None], T.flatten()[:,None]))
     u_star = Exact.flatten()[:,None]              
     
+    ## Usando aqui os dados de Burgers viscoso ##
+    new_Exac = np.loadtxt('../BurgersInviscido/Data/Sol_Bur_frames-100_time-1.txt')
+    new_Exact = new_Exac[:,5:]
+    new_t = np.loadtxt('../BurgersInviscido/Data/tempo_tf1.txt')
+    new_x = np.loadtxt('../BurgersInviscido/Data/tempo_tf1.txt')
+    new_X, new_T = np.meshgrid(new_x, new_t)
+    new_X_star = np.hstack((new_X.flatten()[:,None], T.flatten()[:,None]))
+    new_u_star = new_Exact.flatten()[:,None]
+
     # Doman bounds
     lb = X_star.min(0)
     ub = X_star.max(0)    
-    import ipdb
+    #import ipdb
 
-    xx1 = np.hstack((X[0:1,:60].T, T[0:1,:60].T)) # Dados da cond. inicial x[-1,1]
-    uu1 = Exact[0:1,:60].T
+    xx1 = np.hstack((X[0:1,:].T, T[0:1,:].T)) # Dados da cond. inicial x[-1,1]
+    uu1 = Exact[0:1,:].T
     #ipdb.set_trace()
-    #xx2 = np.hstack((X[:,0:1], T[:,0:1])) # Dados ao longo do tempo para x=-1
-    #uu2 = Exact[:,0:1]
-    #xx3 = np.hstack((X[:,79:80], T[:,79:80])) # Dados ao longo do tempo para x=1
-    #uu3 = Exact[:,79:80]
+    xx2 = np.hstack((X[:,0:1], T[:,0:1])) # Dados ao longo do tempo para x=-1
+    uu2 = Exact[:,0:1]
+    xx3 = np.hstack((X[:,-1:], T[:,-1:])) # Dados ao longo do tempo para x=1
+    uu3 = Exact[:,-1:]
     
     X_u_train = np.vstack([xx1]) ## Nesta linha estamos definindo quais serão os pontos
     #dos dados fornecidos, os quais utilizaremos no treinamento da rede neural. Temos  300 dados,
@@ -185,13 +194,17 @@ if __name__ == "__main__":
     elapsed = time.time() - start_time                
     print('Training time: %.4f' % (elapsed))
 
-    u_pred, f_pred = model.predict(X_star)
+    u_pred, f_pred = model.predict(new_X_star)
 
     #error_u = np.linalg.norm(u_star-u_pred,2)/np.linalg.norm(u_star,2)
     #print('Error u: %e' % (error_u))
 
 
-    U_pred = griddata(X_star, u_pred.flatten(), (X, T), method='cubic')
+    U_pred = griddata(new_X_star, u_pred.flatten(), (new_X, new_T), method='cubic')
+    #------------------------------------------------^
+    # A minha aposta é que esta parte pode dar problema
+
+
     #Error = np.abs(Exact - U_pred)
 
     ######################################################################
@@ -223,7 +236,7 @@ if __name__ == "__main__":
     ax = plt.subplot(gs0[:, :])
     
     h = ax.imshow(U_pred.T, interpolation='nearest', cmap='rainbow', 
-                  extent=[t.min(), t.max(), x.min(), x.max()], 
+                  extent=[new_t.min(), new_t.max(), new_x.min(), new_x.max()], 
                   origin='lower', aspect='auto')
     divider = make_axes_locatable(ax)
     cax = divider.append_axes("right", size="5%", pad=0.05)
@@ -281,10 +294,10 @@ if __name__ == "__main__":
     ax.set_ylim([-1.1,1.1])    
     ax.set_title('$t = 0.75$', fontsize = 10)
 
-    Name = namer('PlotMaziar', 'Advec_lim', elapsed)
+    Name = namer('PlotMaziar', 'Advec_Alterado', elapsed)
     savefig('./Figures/{}'.format(Name))  
 
-    plot_aux(U_pred, x, t, ('diff', 'previsto','instantes'), 'Advec_lim', elapsed, Exact = Exact)
+    plot_aux(U_pred, x, t, ('diff', 'instantes'), 'Advec_Alterado', elapsed, Exact = Exact)
     
     print('Terminado')
 

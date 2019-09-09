@@ -137,10 +137,12 @@ class PhysicsInformedNN:
 if __name__ == "__main__": 
 #def RunNN():
     
+    ModelName = 'Advec'    
+
     vu = 1.0
     noise = 0.0        
 
-    N_u = 50
+    N_u = 100
     N_f = 10000
     layers = [2, 20, 20, 20, 20, 20, 20, 20, 20, 1]
    
@@ -161,10 +163,10 @@ if __name__ == "__main__":
 
     xx1 = np.hstack((X[0:1,:].T, T[0:1,:].T)) # Dados da cond. inicial x[-1,1]
     uu1 = Exact[0:1,:].T
-    xx2 = np.hstack((X[:50,0:1], T[:50,0:1])) # Dados ao longo do tempo para x=-1
-    uu2 = Exact[:50,0:1]
-    xx3 = np.hstack((X[:50,-1:], T[:50,-1:])) # Dados ao longo do tempo para x=1
-    uu3 = Exact[:50,-1:]
+    xx2 = np.hstack((X[:,0:1], T[:,0:1])) # Dados ao longo do tempo para x=-1
+    uu2 = Exact[:,0:1]
+    xx3 = np.hstack((X[:,-1:], T[:,-1:])) # Dados ao longo do tempo para x=1
+    uu3 = Exact[:,-1:]
     
     X_u_train = np.vstack([xx1, xx2, xx3]) ## Nesta linha estamos definindo quais serão os pontos
     #dos dados fornecidos, os quais utilizaremos no treinamento da rede neural. Temos  300 dados,
@@ -184,14 +186,13 @@ if __name__ == "__main__":
     elapsed = time.time() - start_time                
     print('Training time: %.4f' % (elapsed))
 
-    u_pred, f_pred = model.predict(new_X_star)
+    u_pred, f_pred = model.predict(X_star)
 
     #error_u = np.linalg.norm(u_star-u_pred,2)/np.linalg.norm(u_star,2)
     #print('Error u: %e' % (error_u))
 
     U_pred = griddata(X_star, u_pred.flatten(), (X, T), method='cubic')
-    #------------------------------------------------^
-    # A minha aposta é que esta parte pode dar problema
+
 
 
     #Error = np.abs(Exact - U_pred)
@@ -282,10 +283,10 @@ if __name__ == "__main__":
     ax.set_ylim([-1.1,1.1])    
     ax.set_title('$t = 0.75$', fontsize = 10)
 
-    Name = namer('PlotMaziar', 'Advec_Alterado', elapsed)
+    Name = namer('PlotMaziar', ModelName , elapsed)
     savefig('./Figures/{}'.format(Name))  
 
-    plot_aux(U_pred, x, t, ('diff', 'instantes'), 'Advec_Alterado', elapsed, Exact = Exact)
+    plot_aux(U_pred, x, t, ('diff', 'instantes'), ModelName, elapsed, Exact = Exact)
     
     print('Terminado')
 

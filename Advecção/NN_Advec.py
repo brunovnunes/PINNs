@@ -277,7 +277,7 @@ def RunNN():
     Name = namer('PlotMaziar', 'Advec', elapsed)
     savefig('./Figures/{}'.format(Name))  
 
-    plot_aux(U_pred, x, t, ('diff', 'previsto','instantes'), 'Advec', elapsed, Exact = Exact)
+    plot_aux(U_pred, x, t, ('diff', 'previsto', 'instantes'), 'Advec', elapsed, Exact = Exact)
     
     print('Terminado')
 

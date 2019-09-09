@@ -140,7 +140,7 @@ if __name__ == "__main__":
     vu = 1.0
     noise = 0.0        
 
-    N_u = 50
+    N_u = 100
     N_f = 10000
     layers = [2, 20, 20, 20, 20, 20, 20, 20, 20, 1]
    
@@ -292,7 +292,7 @@ if __name__ == "__main__":
     Name = namer('PlotMaziar', 'Swipe', elapsed)
     savefig('./Figures/{}'.format(Name))  
 
-    plot_aux(U_pred, x, t, ('diff', 'instantes'), 'Swipe', elapsed, Exact = Exact)
+    plot_aux(U_pred, x, t, ('diff', 'instantes'), 'Swipe', elapsed, Exact = new_Exact)
     
     print('Terminado')
 

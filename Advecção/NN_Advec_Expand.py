@@ -153,16 +153,7 @@ if __name__ == "__main__":
     X, T = np.meshgrid(x,t)
     X_star = np.hstack((X.flatten()[:,None], T.flatten()[:,None]))
     u_star = Exact.flatten()[:,None]              
-    
-    ## Usando aqui os dados de Burgers viscoso ##
-    new_Exac = np.loadtxt('../BurgersInviscido/Data/Sol_Bur_frames-100_time-1.txt')
-    new_Exact = new_Exac[:,5:]
-    new_t = np.loadtxt('../BurgersInviscido/Data/tempo_tf1.txt')
-    new_x = np.loadtxt('../BurgersInviscido/Data/tempo_tf1.txt')
-    new_X, new_T = np.meshgrid(new_x, new_t)
-    new_X_star = np.hstack((new_X.flatten()[:,None], T.flatten()[:,None]))
-    new_u_star = new_Exact.flatten()[:,None]
-
+   
     # Doman bounds
     lb = X_star.min(0)
     ub = X_star.max(0)    
@@ -170,18 +161,17 @@ if __name__ == "__main__":
 
     xx1 = np.hstack((X[0:1,:].T, T[0:1,:].T)) # Dados da cond. inicial x[-1,1]
     uu1 = Exact[0:1,:].T
-    #ipdb.set_trace()
-    xx2 = np.hstack((X[:,0:1], T[:,0:1])) # Dados ao longo do tempo para x=-1
-    uu2 = Exact[:,0:1]
-    xx3 = np.hstack((X[:,-1:], T[:,-1:])) # Dados ao longo do tempo para x=1
-    uu3 = Exact[:,-1:]
+    xx2 = np.hstack((X[:50,0:1], T[:50,0:1])) # Dados ao longo do tempo para x=-1
+    uu2 = Exact[:50,0:1]
+    xx3 = np.hstack((X[:50,-1:], T[:50,-1:])) # Dados ao longo do tempo para x=1
+    uu3 = Exact[:50,-1:]
     
-    X_u_train = np.vstack([xx1]) ## Nesta linha estamos definindo quais serão os pontos
+    X_u_train = np.vstack([xx1, xx2, xx3]) ## Nesta linha estamos definindo quais serão os pontos
     #dos dados fornecidos, os quais utilizaremos no treinamento da rede neural. Temos  300 dados,
     #sendo alguns de t=0, e alguns de x[-10,10].
     X_f_train = lb + (ub-lb)*lhs(2, N_f)
     X_f_train = np.vstack((X_f_train, X_u_train))
-    u_train = np.vstack([uu1])
+    u_train = np.vstack([uu1, uu2, uu3])
     
     idx = np.random.choice(X_u_train.shape[0], N_u, replace=False)
     X_u_train = X_u_train[idx, :]
@@ -199,8 +189,7 @@ if __name__ == "__main__":
     #error_u = np.linalg.norm(u_star-u_pred,2)/np.linalg.norm(u_star,2)
     #print('Error u: %e' % (error_u))
 
-
-    U_pred = griddata(new_X_star, u_pred.flatten(), (new_X, new_T), method='cubic')
+    U_pred = griddata(X_star, u_pred.flatten(), (X, T), method='cubic')
     #------------------------------------------------^
     # A minha aposta é que esta parte pode dar problema
 
@@ -236,7 +225,7 @@ if __name__ == "__main__":
     ax = plt.subplot(gs0[:, :])
     
     h = ax.imshow(U_pred.T, interpolation='nearest', cmap='rainbow', 
-                  extent=[new_t.min(), new_t.max(), new_x.min(), new_x.max()], 
+                  extent=[t.min(),t.max(), x.min(), x.max()], 
                   origin='lower', aspect='auto')
     divider = make_axes_locatable(ax)
     cax = divider.append_axes("right", size="5%", pad=0.05)
@@ -258,8 +247,7 @@ if __name__ == "__main__":
     ax.legend(frameon=False, loc = 'best')
     ax.set_title('$u(t,x)$', fontsize = 10)
     
-    ####### Row 1: u(t,x) slices ################## 
-         
+    ####### Row 1: u(t,x) slices ##################  
     gs1 = gridspec.GridSpec(1, 3)
     gs1.update(top=1-1/3, bottom=0, left=0.1, right=0.9, wspace=0.5)
 

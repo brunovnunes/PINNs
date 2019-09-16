@@ -1,6 +1,6 @@
-"""
-@author: Maziar Raissi
-"""
+
+import sys
+sys.path.append('../aux/')
 
 import tensorflow as tf
 import numpy as np
@@ -10,13 +10,11 @@ from scipy.interpolate import griddata
 from mpl_toolkits.mplot3d import Axes3D
 from pyDOE import lhs
 import time
-#from plotting import newfig, savefig
+from plotting import newfig, savefig
 import matplotlib.gridspec as gridspec
 from mpl_toolkits.axes_grid1 import make_axes_locatable
 
-
-
-
+from aux import plot_aux, namer
 
 ###############################################################################
 ############################## Helper Functions ###############################
@@ -45,7 +43,7 @@ def neural_net(X, weights, biases):
     for l in range(0,num_layers-2):
         W = weights[l]
         b = biases[l]
-        H = tf.sin(tf.add(tf.matmul(H, W), b))
+        H = tf.sin(tf.add(tf.matmul(H, W), b)) ## Aqui a fção de ativação é o sin não a tanh... motivo?
     W = weights[-1]
     b = biases[-1]
     Y = tf.add(tf.matmul(H, W), b)
@@ -111,7 +109,7 @@ class DeepHPM:
         self.idn_u_pred = self.idn_net_u(self.t_tf, self.x_tf)
         self.pde_pred = self.net_pde(self.terms_tf)
         self.idn_f_pred = self.idn_net_f(self.t_tf, self.x_tf)
-        
+
         # loss for Identification
         self.idn_u_loss = tf.reduce_sum(tf.square(self.idn_u_pred - self.u_tf))
         self.idn_f_loss = tf.reduce_sum(tf.square(self.idn_f_pred))
@@ -436,16 +434,11 @@ if __name__ == "__main__":
                     layers,
                     lb_idn, ub_idn,
                     lb_sol, ub_sol)
-    
-    writer = tf.summary.FileWriter('.')
-    writer.add_graph(tf.get_default_graph())
-    writer.flush()    
-    import ipdb
-    ipdb.set_trace()    
-    # Train the identifier
-    #model.idn_u_train(N_iter=0)
         
-    #model.idn_f_train(N_iter=0)
+    # Train the identifier
+    model.idn_u_train(N_iter=0)
+        
+    model.idn_f_train(N_iter=0)
     
     u_pred_identifier, f_pred_identifier = model.idn_predict(t_idn_star, x_idn_star)
     

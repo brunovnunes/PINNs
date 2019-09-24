@@ -360,14 +360,15 @@ if __name__ == "__main__":
     
     ### Load Data ###
     
-    data_idn = np.loadtxt('./Data/Sol_BurgersVis.txt')
-    data_idn_t = np.loadtxt('./Data/Sol_BurgersVis_T.txt')
-    data_idn_x = np.loadtxt('./Data/Sol_BurgersVis_X.txt')
+    data_idn = np.loadtxt('./Data/Sol_Advec.txt')
+    data_idn_t = np.loadtxt('./Data/Sol_Advec_T.txt')
+    data_idn_x = np.loadtxt('./Data/Sol_Advec_X.txt')
 
     t_idn = data_idn_t.flatten()[:,None]
     x_idn = data_idn_x.flatten()[:,None]
-    Exact_idn = np.real(data_idn)
-    
+    Exact_idn = np.real(data_idn[:,5:].T)
+    import ipdb
+    ipdb.set_trace()
     T_idn, X_idn = np.meshgrid(t_idn,x_idn)
     
     keep = 2/3
@@ -383,13 +384,13 @@ if __name__ == "__main__":
     
     #
     
-    data_sol = np.loadtxt('./Data/Sol_BurgersVis.txt')
-    data_sol_t = np.loadtxt('./Data/Sol_BurgersVis_T.txt')
-    data_sol_x = np.loadtxt('./Data/Sol_BurgersVis_X.txt')
+    data_sol = np.loadtxt('./Data/Sol_Advec.txt')
+    data_sol_t = np.loadtxt('./Data/Sol_Advec_T.txt')
+    data_sol_x = np.loadtxt('./Data/Sol_Advec_X.txt')
 
     t_sol = data_sol_t.flatten()[:,None]
     x_sol = data_sol_x.flatten()[:,None]
-    Exact_sol = np.real(data_sol)
+    Exact_sol = np.real(data_sol[:,5:].T)
 
     
     T_sol, X_sol = np.meshgrid(t_sol,x_sol)
@@ -415,7 +416,7 @@ if __name__ == "__main__":
     # For solution
     N0 = Exact_sol.shape[0]
     N_b = Exact_sol.shape[1]
-    N_f = 20000
+    N_f = 10000
 
     idx_x = np.random.choice(x_sol.shape[0], N0, replace=False)
     x0_train = x_sol[idx_x,:]
@@ -441,9 +442,9 @@ if __name__ == "__main__":
                     lb_sol, ub_sol)
         
     # Train the identifier
-    model.idn_u_train(N_iter=1000)
+    model.idn_u_train(N_iter=100)
         
-    model.idn_f_train(N_iter=10000) ## demora bastante
+    model.idn_f_train(N_iter=100) ## demora bastante
     
     u_pred_identifier, f_pred_identifier = model.idn_predict(t_idn_star, x_idn_star)
     
@@ -508,4 +509,4 @@ if __name__ == "__main__":
     line = np.linspace(lb_sol[1], ub_sol[1], 2)[:,None]
     ax.plot(t_idn[index]*np.ones((2,1)), line, 'w-', linewidth = 1)
     
-    savefig('./Figures/Burgers_NossosDados-7')
+    savefig('./Figures/Advec')

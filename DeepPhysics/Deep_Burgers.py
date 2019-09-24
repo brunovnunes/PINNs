@@ -12,9 +12,7 @@ from plotting import newfig, savefig
 import matplotlib.gridspec as gridspec
 from mpl_toolkits.axes_grid1 import make_axes_locatable
 
-
-
-
+from aux import plot_aux, namer
 
 ###############################################################################
 ############################## Helper Functions ###############################
@@ -279,8 +277,8 @@ class DeepHPM:
         self.sol_optimizer = tf.contrib.opt.ScipyOptimizerInterface(self.sol_loss,
                              var_list = self.weights + self.biases,
                              method = 'L-BFGS-B',
-                             options = {'maxiter': 5000,
-                                        'maxfun': 5000,
+                             options = {'maxiter': 50000,
+                                        'maxfun': 50000,
                                         'maxcor': 50,
                                         'maxls': 50,
                                         'ftol': 1.0*np.finfo(float).eps})
@@ -367,8 +365,7 @@ if __name__ == "__main__":
     t_idn = data_idn_t.flatten()[:,None]
     x_idn = data_idn_x.flatten()[:,None]
     Exact_idn = np.real(data_idn[:,5:].T)
-    import ipdb
-    ipdb.set_trace()
+
     T_idn, X_idn = np.meshgrid(t_idn,x_idn)
     
     keep = 2/3
@@ -392,6 +389,10 @@ if __name__ == "__main__":
     x_sol = data_sol_x.flatten()[:,None]
     Exact_sol = np.real(data_sol[:,5:].T)
 
+    sample1 = int(Exact_sol[:,1].size*0.25)
+    sample2 = int(Exact_sol[:,1].size*0.50)
+    sample3 = int(Exact_sol[:,1].size*0.75)
+
     
     T_sol, X_sol = np.meshgrid(t_sol,x_sol)
     
@@ -403,7 +404,7 @@ if __name__ == "__main__":
     ### Training Data ###
     
     # For identification
-    N_train = 10000
+    N_train = 1000
     
     idx = np.random.choice(t_idn_star.shape[0], N_train, replace=False)    
     t_train = t_idn_star[idx,:]
@@ -479,7 +480,7 @@ if __name__ == "__main__":
     gs = gridspec.GridSpec(1, 2)
     gs.update(top=0.8, bottom=0.2, left=0.1, right=0.9, wspace=0.5)
     ax = plt.subplot(gs[:, 0])
-    h = ax.imshow(Exact_sol, interpolation='nearest', cmap='jet', 
+    h = ax.imshow(Exact_sol, interpolation='nearest', cmap='rainbow', 
                   extent=[lb_sol[0], ub_sol[0], lb_sol[1], ub_sol[1]],
                   origin='lower', aspect='auto')
     divider = make_axes_locatable(ax)
@@ -495,7 +496,7 @@ if __name__ == "__main__":
     
     ########     Exact p(t,x,y)     ########### 
     ax = plt.subplot(gs[:, 1])
-    h = ax.imshow(U_pred, interpolation='nearest', cmap='jet', 
+    h = ax.imshow(U_pred, interpolation='nearest', cmap='rainbow', 
                   extent=[lb_sol[0], ub_sol[0], lb_sol[1], ub_sol[1]], 
                   origin='lower', aspect='auto')
     divider = make_axes_locatable(ax)
@@ -509,4 +510,83 @@ if __name__ == "__main__":
     line = np.linspace(lb_sol[1], ub_sol[1], 2)[:,None]
     ax.plot(t_idn[index]*np.ones((2,1)), line, 'w-', linewidth = 1)
     
-    savefig('./Figures/Advec')
+    savefig('./Figures/Advec3')
+
+    fig, ax = newfig(1.0, 1.1)
+    ax.axis('off')
+
+    plt.clf()
+    
+    elapsed = 0002.02
+
+    Predito = namer('DadosPreditos', 'Advec', elapsed)
+    Exato = namer('DadosExatos', 'Advec', elapsed)
+    
+    np.savetxt('./Data/NN_Export/{}.txt'.format(Predito), U_pred)
+    np.savetxt('./Data/NN_Export/{}.txt'.format(Exato), Exact_sol)
+
+    plot_aux(U_pred, x_sol, t_sol, ('diff', 'previsto', 'instantes'), 'Advec', elapsed, Exact = Exact_sol)
+
+    ####### Row 0: u(t,x) ##################    
+    gs0 = gridspec.GridSpec(1, 2)
+    gs0.update(top=1-0.06, bottom=1-1/3, left=0.15, right=0.85, wspace=0)
+    ax = plt.subplot(gs0[:, :])
+    
+    h = ax.imshow(U_pred, interpolation='nearest', cmap='rainbow', 
+                  extent=[lb_sol[0], ub_sol[0], lb_sol[1], ub_sol[1]], 
+                  origin='lower', aspect='auto')
+    divider = make_axes_locatable(ax)
+    cax = divider.append_axes("right", size="5%", pad=0.05)
+    fig.colorbar(h, cax=cax)
+    
+    ax.plot(u_train[:,1],u_train[:,0], 'kx', label = 'Data (%d pontos)' % (u_train.shape[0]), markersize = 4, clip_on = False)
+    
+    #line = np.linspace(x.min(), x.max(), 2)[:,None]
+    ax.plot(t_sol[sample1]*np.ones((2,1)), line, 'w-', linewidth = 1)
+    ax.plot(t_sol[sample2]*np.ones((2,1)), line, 'w-', linewidth = 1)
+    ax.plot(t_sol[sample3]*np.ones((2,1)), line, 'w-', linewidth = 1)    
+    
+    ax.set_xlabel('$t$')
+    ax.set_ylabel('$x$')
+    ax.legend(frameon=False, loc = 'best')
+    ax.set_title('$u(t,x)$', fontsize = 10)
+    
+    ####### Row 1: u(t,x) slices ##################    
+    gs1 = gridspec.GridSpec(1, 3)
+    gs1.update(top=1-1/3, bottom=0, left=0.1, right=0.9, wspace=0.5)
+    
+    ax = plt.subplot(gs1[0, 0])
+    ax.plot(x_sol,Exact_sol[sample1,:], 'b-', linewidth = 2, label = 'Exato')       
+    ax.plot(x_sol,U_pred[sample1,:], 'r--', linewidth = 2, label = 'Predito')
+    ax.set_xlabel('$x$')
+    ax.set_ylabel('$u(t,x)$')    
+    ax.set_title('$t = 0.25$', fontsize = 10)
+    ax.axis('square')
+    ax.set_xlim([-1.1,1.1])
+    ax.set_ylim([-1.1,1.1])
+    
+    ax = plt.subplot(gs1[0, 1])
+    ax.plot(x_sol,Exact_sol[sample2,:], 'b-', linewidth = 2, label = 'Exato')       
+    ax.plot(x_sol,U_pred[sample2,:], 'r--', linewidth = 2, label = 'Predito')
+    ax.set_xlabel('$x$')
+    ax.set_ylabel('$u(t,x)$')
+    ax.axis('square')
+    ax.set_xlim([-1.1,1.1])
+    ax.set_ylim([-1.1,1.1])
+    ax.set_title('$t = 0.50$', fontsize = 10)
+    ax.legend(loc='upper center', bbox_to_anchor=(0.5, -0.35), ncol=5, frameon=False)
+    
+    ax = plt.subplot(gs1[0, 2])
+    ax.plot(x_sol,Exact_sol[sample3,:], 'b-', linewidth = 2, label = 'Exato')       
+    ax.plot(x_sol,U_pred[sample3,:], 'r--', linewidth = 2, label = 'Predito')
+    ax.set_xlabel('$x$')
+    ax.set_ylabel('$u(t,x)$')
+    ax.axis('square')
+    ax.set_xlim([-1.1,1.1])
+    ax.set_ylim([-1.1,1.1])    
+    ax.set_title('$t = 0.75$', fontsize = 10)
+    
+    Name = namer('PlotMaziar', 'Advec', elapsed)
+    savefig('./Figures/{}'.format(Name))  
+
+    print('Terminado')

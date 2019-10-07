@@ -11,7 +11,7 @@ import time
 from plotting import newfig, savefig
 import matplotlib.gridspec as gridspec
 from mpl_toolkits.axes_grid1 import make_axes_locatable
-
+from datetime import timedelta
 from aux import plot_aux, namer
 
 ###############################################################################
@@ -364,10 +364,12 @@ if __name__ == "__main__":
 
     t_idn = data_idn_t.flatten()[:,None]
     x_idn = data_idn_x.flatten()[:,None]
-    Exact_idn = np.real(data_idn[:,5:].T)
-
-    T_idn, X_idn = np.meshgrid(t_idn,x_idn)
+    Exact_idn = data_idn[:,5:].T
+    #import ipdb
+    #ipdb.set_trace()
     
+    T_idn, X_idn = np.meshgrid(t_idn,x_idn)
+
     keep = 2/3
     index = int(keep*t_idn.shape[0])
     T_idn = T_idn[:,0:index]
@@ -387,7 +389,7 @@ if __name__ == "__main__":
 
     t_sol = data_sol_t.flatten()[:,None]
     x_sol = data_sol_x.flatten()[:,None]
-    Exact_sol = np.real(data_sol[:,5:].T)
+    Exact_sol = data_sol[:,5:].T
 
     sample1 = int(Exact_sol[:,1].size*0.25)
     sample2 = int(Exact_sol[:,1].size*0.50)
@@ -443,10 +445,17 @@ if __name__ == "__main__":
                     lb_sol, ub_sol)
         
     # Train the identifier
-    model.idn_u_train(N_iter=100)
-        
-    model.idn_f_train(N_iter=100) ## demora bastante
-    
+    t_init = time.time()
+
+    model.idn_u_train(N_iter=0)
+    t_idn_u_train = time.time()
+    print(30*'#')
+    print('\n Treino U finalizado')
+    model.idn_f_train(N_iter=0) ## demora bastante
+    t_idn_f_train = time.time()
+    print(30*'#')
+    print('\n Treino F finalizado')
+
     u_pred_identifier, f_pred_identifier = model.idn_predict(t_idn_star, x_idn_star)
     
     #error_u_identifier = np.linalg.norm(u_idn_star-u_pred_identifier,2)/np.linalg.norm(u_idn_star,2)
@@ -455,18 +464,53 @@ if __name__ == "__main__":
     ### Solution ###
     
     # Train the solver
-    model.sol_train(N_iter=100) ## Este também demora muito
-        
+    t_pre_sol_train = time.time()
+    model.sol_train(N_iter=0) ## Este também demora muito
+    print(30*'#')
+    print('\n Treino Sol finalizado')
+
+    t_sol_train = time.time()
+
     u_pred, f_pred = model.sol_predict(t_sol_star, x_sol_star)
     
     u_pred_idn, f_pred_idn = model.sol_predict(t_idn_star, x_idn_star)
     
+    t_sol_pred = time.time()
     #error_u = np.linalg.norm(u_sol_star-u_pred,2)/np.linalg.norm(u_sol_star,2)
     #error_u_idn = np.linalg.norm(u_idn_star-u_pred_idn,2)/np.linalg.norm(u_idn_star,2)
     #print('Error u: %e' % (error_u))
     #print('Error u (idn): %e' % (error_u_idn))
 
     U_pred = griddata(X_sol_star, u_pred.flatten(), (T_sol, X_sol), method='cubic')
+    
+    ######################################################################
+    ########################### Saving Data ##############################
+    ###################################################################### 
+    
+    elapsed = str(timedelta(seconds = (t_sol_train - t_init)))
+
+    Predito = namer('DadosPreditos', 'Advec', elapsed)
+    Exato = namer('DadosExatos', 'Advec', elapsed)
+    
+    np.savetxt('./Data/NN_Export/{}.txt'.format(Predito), U_pred)
+    np.savetxt('./Data/NN_Export/{}.txt'.format(Exato), Exact_sol)
+    
+    with open('Log_{}.txt'.format(elapsed), 'w+') as f:
+        T_tot = elapsed
+        T_idn_u = str(timedelta(seconds = (t_idn_u_train - t_init)))
+        T_idn_f = str(timedelta(seconds = (t_idn_f_train - t_idn_u_train)))
+        T_predict_1 = str(timedelta(seconds = (t_pre_sol_train - t_idn_f_train)))
+        T_sol = str(timedelta(seconds = (t_sol_train - t_pre_sol_train)))
+        T_sol_pred = str(timedelta(seconds = (t_sol_pred - t_sol_train)))
+        
+        f.write('Tempos de treinamento (Formato hh:mm:ss)\n')
+        f.write('Tempo total de treinamento: ' + T_tot + '\n \n' +
+                'Treinamento da idn U: ' + T_idn_u + '\n' +
+                'Treinamento da idn F: ' + T_idn_f + '\n' +
+                'Previsão da idn: ' + T_predict_1 + '\n' +
+                'Treinamento da solução: ' + T_sol + '\n' +
+                'Previsão da solução: ' + T_sol_pred + '\n')
+    
     
     ######################################################################
     ############################# Plotting ###############################
@@ -516,17 +560,16 @@ if __name__ == "__main__":
     ax.axis('off')
 
     plt.clf()
+       
+    ########################################
+    ############# Meus plots ###############
+    ########################################
+    plot_aux(U_pred, x_sol, t_sol, ('diff', 'previsto'), 'Advec', elapsed, Exact = Exact_sol)
+        
+    ########################################
+    ########## Plot experimental ###########
+    ########################################
     
-    elapsed = 0002.02
-
-    Predito = namer('DadosPreditos', 'Advec', elapsed)
-    Exato = namer('DadosExatos', 'Advec', elapsed)
-    
-    np.savetxt('./Data/NN_Export/{}.txt'.format(Predito), U_pred)
-    np.savetxt('./Data/NN_Export/{}.txt'.format(Exato), Exact_sol)
-
-    plot_aux(U_pred, x_sol, t_sol, ('diff', 'previsto', 'instantes'), 'Advec', elapsed, Exact = Exact_sol)
-
     ####### Row 0: u(t,x) ##################    
     gs0 = gridspec.GridSpec(1, 2)
     gs0.update(top=1-0.06, bottom=1-1/3, left=0.15, right=0.85, wspace=0)

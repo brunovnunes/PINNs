@@ -24,10 +24,10 @@ def namer(method, model, train, optimizer = 'default', it = 0, lr = 0):
             A taxa de aprendizado do optimizador utilizado.
             Padrão é : 0
     '''
-    name = '{0}_{1}'.format(model, method)
+    name = '{}_{}'.format(model, method)
     if optimizer != 'default':
         name = '{}({}it-{}lr)_{}'.format(optimizer, it, lr, name)
-    name = 'NN_treino({:.1f})_{}'.format(train, name)
+    name = 'NN_treino({})_{}'.format(train, name)
     return name
 
 def plot_aux(Pred, X, T, method, model, train, optimizer = 'default', it = 0, Exact = 0, lr = 0):

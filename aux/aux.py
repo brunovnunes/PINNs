@@ -69,7 +69,7 @@ def plot_aux(Pred, X, T, method, model, train, optimizer = 'default', it = 0, Ex
         
         elif method[i] == 'diff':
             plt.figure(3)
-            plt.imshow(np.abs(Exact.T - Pred.T), aspect='auto', cmap='seismic', extent=[T.min(), T.max(), X.min(), X.max()], origin='lower')
+            plt.imshow(np.abs(Exact.T - Pred.T), aspect='auto', cmap='seismic', extent=[T.min(), T.max(), X.min(), X.max()], origin='lower', interpolation='nearest')
             plt.colorbar()
             nome = namer(method[i], model, train, optimizer, it, lr)
             plt.savefig('./Figures/{}.png'.format(nome), dpi=300)

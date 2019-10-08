@@ -1,0 +1,7 @@
+Eu devo testar:
+
++ Advecção com transposição
+F Advecção sem transposição
+
++ Adveção com seno
+- Advecção com Tanh

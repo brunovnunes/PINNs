@@ -14,6 +14,10 @@ from mpl_toolkits.axes_grid1 import make_axes_locatable
 from datetime import timedelta
 from aux import plot_aux, namer
 
+np.random.seed(1234)
+tf.set_random_seed(1234)
+
+
 ###############################################################################
 ############################## Helper Functions ###############################
 ###############################################################################
@@ -125,8 +129,8 @@ class DeepHPM:
         self.idn_f_optimizer = tf.contrib.opt.ScipyOptimizerInterface(self.idn_f_loss,
                                var_list = self.pde_weights + self.pde_biases,
                                method = 'L-BFGS-B',
-                               options = {'maxiter': 5000,
-                                          'maxfun': 5000,
+                               options = {'maxiter': 50000,
+                                          'maxfun': 50000,
                                           'maxcor': 50,
                                           'maxls': 50,
                                           'ftol': 1.0*np.finfo(float).eps})
@@ -358,15 +362,13 @@ if __name__ == "__main__":
     
     ### Load Data ###
     
-    data_idn = np.loadtxt('./Data/Sol_Advec.txt')
-    data_idn_t = np.loadtxt('./Data/Sol_Advec_T.txt')
-    data_idn_x = np.loadtxt('./Data/Sol_Advec_X.txt')
+    data_idn = np.loadtxt('./Data/Sol_BurgersVis.txt')
+    data_idn_t = np.loadtxt('./Data/Sol_BurgersVis_T.txt')
+    data_idn_x = np.loadtxt('./Data/Sol_BurgersVis_X.txt')
 
     t_idn = data_idn_t.flatten()[:,None]
     x_idn = data_idn_x.flatten()[:,None]
-    Exact_idn = data_idn[:,5:].T
-    #import ipdb
-    #ipdb.set_trace()
+    Exact_idn = data_idn
     
     T_idn, X_idn = np.meshgrid(t_idn,x_idn)
 
@@ -383,13 +385,13 @@ if __name__ == "__main__":
     
     #
     
-    data_sol = np.loadtxt('./Data/Sol_Advec.txt')
-    data_sol_t = np.loadtxt('./Data/Sol_Advec_T.txt')
-    data_sol_x = np.loadtxt('./Data/Sol_Advec_X.txt')
+    data_sol = np.loadtxt('./Data/Sol_BurgersVis.txt')
+    data_sol_t = np.loadtxt('./Data/Sol_BurgersVis_T.txt')
+    data_sol_x = np.loadtxt('./Data/Sol_BurgersVis_X.txt')
 
     t_sol = data_sol_t.flatten()[:,None]
     x_sol = data_sol_x.flatten()[:,None]
-    Exact_sol = data_sol[:,5:].T
+    Exact_sol = data_sol
 
     sample1 = int(Exact_sol[:,1].size*0.25)
     sample2 = int(Exact_sol[:,1].size*0.50)
@@ -406,7 +408,7 @@ if __name__ == "__main__":
     ### Training Data ###
     
     # For identification
-    N_train = 1000
+    N_train = 10000
     
     idx = np.random.choice(t_idn_star.shape[0], N_train, replace=False)    
     t_train = t_idn_star[idx,:]
@@ -419,7 +421,7 @@ if __name__ == "__main__":
     # For solution
     N0 = Exact_sol.shape[0]
     N_b = Exact_sol.shape[1]
-    N_f = 10000
+    N_f = 20000
 
     idx_x = np.random.choice(x_sol.shape[0], N0, replace=False)
     x0_train = x_sol[idx_x,:]
@@ -434,7 +436,7 @@ if __name__ == "__main__":
     u_layers = [2, 50, 50, 50, 50, 1]
     pde_layers = [3, 100, 100, 1]
     
-    layers = [2, 50, 50, 50, 50, 50, 1]
+    layers = [2, 50, 50, 50, 50, 1]
     
     # Model
     model = DeepHPM(t_train, x_train, u_train,
@@ -489,8 +491,8 @@ if __name__ == "__main__":
     
     elapsed = str(timedelta(seconds = (t_sol_train - t_init)))
 
-    Predito = namer('DadosPreditos', 'Advec', elapsed)
-    Exato = namer('DadosExatos', 'Advec', elapsed)
+    Predito = namer('DadosPreditos', 'BurgersVis', elapsed)
+    Exato = namer('DadosExatos', 'BurgersVis', elapsed)
     
     np.savetxt('./Data/NN_Export/{}.txt'.format(Predito), U_pred)
     np.savetxt('./Data/NN_Export/{}.txt'.format(Exato), Exact_sol)
@@ -515,7 +517,13 @@ if __name__ == "__main__":
     ######################################################################
     ############################# Plotting ###############################
     ######################################################################    
-    
+
+    ########################################
+    ############# Meus plots ###############
+    ########################################
+    plot_aux(U_pred.T, x_sol, t_sol, ('diff', 'previsto'), 'BurgersVis', elapsed, Exact = Exact_sol.T)
+    plt.clf()    
+
     fig, ax = newfig(1.0, 0.6)
     ax.axis('off')
     
@@ -554,18 +562,13 @@ if __name__ == "__main__":
     line = np.linspace(lb_sol[1], ub_sol[1], 2)[:,None]
     ax.plot(t_idn[index]*np.ones((2,1)), line, 'w-', linewidth = 1)
     
-    savefig('./Figures/Advec3')
+    savefig('./Figures/BurgersVis{}'.format(elapsed))
 
     fig, ax = newfig(1.0, 1.1)
     ax.axis('off')
 
     plt.clf()
-       
-    ########################################
-    ############# Meus plots ###############
-    ########################################
-    plot_aux(U_pred, x_sol, t_sol, ('diff', 'previsto'), 'Advec', elapsed, Exact = Exact_sol)
-        
+          
     ########################################
     ########## Plot experimental ###########
     ########################################
@@ -629,7 +632,7 @@ if __name__ == "__main__":
     ax.set_ylim([-1.1,1.1])    
     ax.set_title('$t = 0.75$', fontsize = 10)
     
-    Name = namer('PlotMaziar', 'Advec', elapsed)
+    Name = namer('PlotMaziar', 'BurgersVis', elapsed)
     savefig('./Figures/{}'.format(Name))  
 
     print('Terminado')

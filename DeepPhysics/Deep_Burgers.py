@@ -354,11 +354,17 @@ class DeepHPM:
 if __name__ == "__main__": 
 
     # Doman bounds
-    lb_idn = np.array([0.0, -1.0])
-    ub_idn = np.array([1.0, 1.0])
+    lb_idn = np.array([0.0, -8.0])
+    ub_idn = np.array([10.0, 8.0])
     
-    lb_sol = np.array([0.0, -1.0])
-    ub_sol = np.array([1.0, 1.0])
+    lb_sol = np.array([0.0, -8.0])
+    ub_sol = np.array([10.0, 8.0])
+    
+    #lb_idn = np.array([0.0, -1.0])
+    #ub_idn = np.array([1.0, 1.0])
+    #
+    #lb_sol = np.array([0.0, -1.0])
+    #ub_sol = np.array([1.0, 1.0])
     
     ### Load Data ###
     
@@ -497,7 +503,7 @@ if __name__ == "__main__":
     np.savetxt('./Data/NN_Export/{}.txt'.format(Predito), U_pred)
     np.savetxt('./Data/NN_Export/{}.txt'.format(Exato), Exact_sol)
     
-    with open('Log_{}.txt'.format(elapsed), 'w+') as f:
+    with open('Log_igual_{}.txt'.format(elapsed), 'w+') as f:
         T_tot = elapsed
         T_idn_u = str(timedelta(seconds = (t_idn_u_train - t_init)))
         T_idn_f = str(timedelta(seconds = (t_idn_f_train - t_idn_u_train)))
@@ -521,7 +527,7 @@ if __name__ == "__main__":
     ########################################
     ############# Meus plots ###############
     ########################################
-    plot_aux(U_pred.T, x_sol, t_sol, ('diff', 'previsto'), 'BurgersVis', elapsed, Exact = Exact_sol.T)
+    plot_aux(U_pred.T, x_sol, t_sol, ('diff', 'previsto'), 'BurgersVis_igual', elapsed, Exact = Exact_sol.T)
     plt.clf()    
 
     fig, ax = newfig(1.0, 0.6)
@@ -562,7 +568,7 @@ if __name__ == "__main__":
     line = np.linspace(lb_sol[1], ub_sol[1], 2)[:,None]
     ax.plot(t_idn[index]*np.ones((2,1)), line, 'w-', linewidth = 1)
     
-    savefig('./Figures/BurgersVis{}'.format(elapsed))
+    savefig('./Figures/BurgersVis_igual{}'.format(elapsed))
 
     fig, ax = newfig(1.0, 1.1)
     ax.axis('off')
@@ -632,7 +638,7 @@ if __name__ == "__main__":
     ax.set_ylim([-1.1,1.1])    
     ax.set_title('$t = 0.75$', fontsize = 10)
     
-    Name = namer('PlotMaziar', 'BurgersVis', elapsed)
+    Name = namer('PlotMaziar', 'BurgersVis_igual', elapsed)
     savefig('./Figures/{}'.format(Name))  
 
     print('Terminado')

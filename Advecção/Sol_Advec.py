@@ -13,7 +13,7 @@ from numpy import exp, sin, pi
 class Advec:
     
     """
-    Resolve a eq. de Advecção e exporta os dados para a pasta _output.
+    Resolve a eq. de Advecção e exporta os dados para a pasta _output no formato (t,x).
     
     Argumentos
     =========
@@ -95,7 +95,7 @@ class Advec:
     def Read_sol(self, export = False, PATH = './_output/fort.'):
         
         """
-        Função que lê e exporta a solução gerada.
+        Função que lê e exporta a solução gerada, no formato (t,x).
         
         Argumentos
         =========

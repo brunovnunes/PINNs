@@ -3,8 +3,7 @@ import requests
 my_id = '908950265'
 bot_id = '746546143:AAH5GsyYsYI1wgPoa9U_TBtniVcOuOdHR-I'
 
-def send_start_message (time, file):
-
+def send_start_message(time, file):
     '''
     Envia uma notificação via Telegram para alertar que o programa começou a rodar.
     
@@ -26,7 +25,7 @@ def send_start_message (time, file):
 
     return response.json()
 
-def send_end_message (file):
+def send_end_message(file):
     '''
     Envia uma notificação via Telegram para alertar que o programa terminou de rodar.
     
@@ -43,6 +42,3 @@ def send_end_message (file):
 
     response = requests.get(URL)
 
-
-#    import os
-#    print (os.path.basename(__file__))

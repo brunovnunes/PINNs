@@ -1,3 +1,4 @@
+import os
 import sys
 sys.path.insert(0, '../aux/')
 
@@ -11,11 +12,12 @@ import time
 from plotting import newfig, savefig
 import matplotlib.gridspec as gridspec
 from mpl_toolkits.axes_grid1 import make_axes_locatable
-from datetime import timedelta
+from datetime import timedelta, datetime
 from aux import plot_aux, namer
+from notify import send_start_message, send_end_message
 
-np.random.seed(1234)
-tf.set_random_seed(1234)
+#np.random.seed(1234)
+#tf.set_random_seed(1234)
 
 
 ###############################################################################
@@ -45,7 +47,7 @@ def neural_net(X, weights, biases):
     for l in range(0,num_layers-2):
         W = weights[l]
         b = biases[l]
-        H = tf.sin(tf.add(tf.matmul(H, W), b))
+        H = tf.tanh(tf.add(tf.matmul(H, W), b))
     W = weights[-1]
     b = biases[-1]
     Y = tf.add(tf.matmul(H, W), b)
@@ -314,6 +316,8 @@ class DeepHPM:
     
     def callback(self, loss):
         print('Loss: %e' % (loss))
+        #with open('Log_advec.txt', 'w+') as f:
+        #    f.write('{}\n'.format(loss))
         
     def sol_train(self, N_iter):
         tf_dict = {self.t0_tf: self.t0, self.x0_tf: self.x0,
@@ -352,6 +356,8 @@ class DeepHPM:
 ###############################################################################
 
 if __name__ == "__main__": 
+    name = str(os.path.basename(__file__))
+    name = name.replace('_','\_')
 
     # Doman bounds
     lb_idn = np.array([0.0, -8.0])
@@ -361,20 +367,20 @@ if __name__ == "__main__":
     ub_sol = np.array([10.0, 8.0])
     
     #lb_idn = np.array([0.0, -1.0])
-    #ub_idn = np.array([1.0, 1.0])
-    #
+    #ub_idn = np.array([1.0, 0.99])
+    
     #lb_sol = np.array([0.0, -1.0])
-    #ub_sol = np.array([1.0, 1.0])
+    #ub_sol = np.array([1.0, 0.99])
     
     ### Load Data ###
     
-    data_idn = np.loadtxt('./Data/Sol_BurgersVis.txt')
-    data_idn_t = np.loadtxt('./Data/Sol_BurgersVis_T.txt')
-    data_idn_x = np.loadtxt('./Data/Sol_BurgersVis_X.txt')
+    data_idn = np.loadtxt('./Data/Sol_Advec.txt')
+    data_idn_t = np.loadtxt('./Data/Sol_Advec_T.txt')
+    data_idn_x = np.loadtxt('./Data/Sol_Advec_X.txt')
 
     t_idn = data_idn_t.flatten()[:,None]
-    x_idn = data_idn_x.flatten()[:,None]
-    Exact_idn = data_idn
+    x_idn = data_idn_x.flatten()[:-1,None]
+    Exact_idn = data_idn[:, 5:].T
     
     T_idn, X_idn = np.meshgrid(t_idn,x_idn)
 
@@ -391,13 +397,13 @@ if __name__ == "__main__":
     
     #
     
-    data_sol = np.loadtxt('./Data/Sol_BurgersVis.txt')
-    data_sol_t = np.loadtxt('./Data/Sol_BurgersVis_T.txt')
-    data_sol_x = np.loadtxt('./Data/Sol_BurgersVis_X.txt')
+    data_sol = np.loadtxt('./Data/Sol_Advec.txt')
+    data_sol_t = np.loadtxt('./Data/Sol_Advec_T.txt')
+    data_sol_x = np.loadtxt('./Data/Sol_Advec_X.txt')
 
     t_sol = data_sol_t.flatten()[:,None]
     x_sol = data_sol_x.flatten()[:,None]
-    Exact_sol = data_sol
+    Exact_sol = data_sol[:, 5:].T
 
     sample1 = int(Exact_sol[:,1].size*0.25)
     sample2 = int(Exact_sol[:,1].size*0.50)
@@ -428,7 +434,7 @@ if __name__ == "__main__":
     N0 = Exact_sol.shape[0]
     N_b = Exact_sol.shape[1]
     N_f = 20000
-
+    
     idx_x = np.random.choice(x_sol.shape[0], N0, replace=False)
     x0_train = x_sol[idx_x,:]
     u0_train = Exact_sol[idx_x,0:1]
@@ -453,17 +459,22 @@ if __name__ == "__main__":
                     lb_sol, ub_sol)
         
     # Train the identifier
+    start_time = str(datetime.now())
+
+    send_start_message(start_time, name)
+
     t_init = time.time()
 
     model.idn_u_train(N_iter=0)
-    t_idn_u_train = time.time()
-    print(30*'#')
-    print('\n Treino U finalizado')
-    model.idn_f_train(N_iter=0) ## demora bastante
-    t_idn_f_train = time.time()
-    print(30*'#')
-    print('\n Treino F finalizado')
 
+    t_idn_u_train = time.time()
+    print(30*'#'+'\n Treino U finalizado')
+
+    model.idn_f_train(N_iter=0)
+    t_idn_f_train = time.time()
+    print(30*'#'+'\n Treino F finalizado')
+
+    
     u_pred_identifier, f_pred_identifier = model.idn_predict(t_idn_star, x_idn_star)
     
     #error_u_identifier = np.linalg.norm(u_idn_star-u_pred_identifier,2)/np.linalg.norm(u_idn_star,2)
@@ -473,9 +484,11 @@ if __name__ == "__main__":
     
     # Train the solver
     t_pre_sol_train = time.time()
+
     model.sol_train(N_iter=0) ## Este também demora muito
-    print(30*'#')
-    print('\n Treino Sol finalizado')
+    print(30*'#'+'\n Treino Sol finalizado')
+    
+    send_2 = send_end_message(name)
 
     t_sol_train = time.time()
 
@@ -497,13 +510,13 @@ if __name__ == "__main__":
     
     elapsed = str(timedelta(seconds = (t_sol_train - t_init)))
 
-    Predito = namer('DadosPreditos', 'BurgersVis', elapsed)
-    Exato = namer('DadosExatos', 'BurgersVis', elapsed)
+    Predito = namer('DadosPreditos', 'Advec', elapsed)
+    Exato = namer('DadosExatos', 'Advec', elapsed)
     
     np.savetxt('./Data/NN_Export/{}.txt'.format(Predito), U_pred)
     np.savetxt('./Data/NN_Export/{}.txt'.format(Exato), Exact_sol)
     
-    with open('Log_igual_{}.txt'.format(elapsed), 'w+') as f:
+    with open('Log_advec_{}.txt'.format(elapsed), 'w+') as f:
         T_tot = elapsed
         T_idn_u = str(timedelta(seconds = (t_idn_u_train - t_init)))
         T_idn_f = str(timedelta(seconds = (t_idn_f_train - t_idn_u_train)))
@@ -523,12 +536,6 @@ if __name__ == "__main__":
     ######################################################################
     ############################# Plotting ###############################
     ######################################################################    
-
-    ########################################
-    ############# Meus plots ###############
-    ########################################
-    plot_aux(U_pred.T, x_sol, t_sol, ('diff', 'previsto'), 'BurgersVis_igual', elapsed, Exact = Exact_sol.T)
-    plt.clf()    
 
     fig, ax = newfig(1.0, 0.6)
     ax.axis('off')
@@ -568,77 +575,19 @@ if __name__ == "__main__":
     line = np.linspace(lb_sol[1], ub_sol[1], 2)[:,None]
     ax.plot(t_idn[index]*np.ones((2,1)), line, 'w-', linewidth = 1)
     
-    savefig('./Figures/BurgersVis_igual{}'.format(elapsed))
+    savefig('./Figures/Advec_Esp{}'.format(elapsed))
 
     fig, ax = newfig(1.0, 1.1)
     ax.axis('off')
 
     plt.clf()
-          
     ########################################
-    ########## Plot experimental ###########
-    ########################################
-    
-    ####### Row 0: u(t,x) ##################    
-    gs0 = gridspec.GridSpec(1, 2)
-    gs0.update(top=1-0.06, bottom=1-1/3, left=0.15, right=0.85, wspace=0)
-    ax = plt.subplot(gs0[:, :])
-    
-    h = ax.imshow(U_pred, interpolation='nearest', cmap='rainbow', 
-                  extent=[lb_sol[0], ub_sol[0], lb_sol[1], ub_sol[1]], 
-                  origin='lower', aspect='auto')
-    divider = make_axes_locatable(ax)
-    cax = divider.append_axes("right", size="5%", pad=0.05)
-    fig.colorbar(h, cax=cax)
-    
-    ax.plot(u_train[:,1],u_train[:,0], 'kx', label = 'Data (%d pontos)' % (u_train.shape[0]), markersize = 4, clip_on = False)
-    
-    #line = np.linspace(x.min(), x.max(), 2)[:,None]
-    ax.plot(t_sol[sample1]*np.ones((2,1)), line, 'w-', linewidth = 1)
-    ax.plot(t_sol[sample2]*np.ones((2,1)), line, 'w-', linewidth = 1)
-    ax.plot(t_sol[sample3]*np.ones((2,1)), line, 'w-', linewidth = 1)    
-    
-    ax.set_xlabel('$t$')
-    ax.set_ylabel('$x$')
-    ax.legend(frameon=False, loc = 'best')
-    ax.set_title('$u(t,x)$', fontsize = 10)
-    
-    ####### Row 1: u(t,x) slices ##################    
-    gs1 = gridspec.GridSpec(1, 3)
-    gs1.update(top=1-1/3, bottom=0, left=0.1, right=0.9, wspace=0.5)
-    
-    ax = plt.subplot(gs1[0, 0])
-    ax.plot(x_sol,Exact_sol[sample1,:], 'b-', linewidth = 2, label = 'Exato')       
-    ax.plot(x_sol,U_pred[sample1,:], 'r--', linewidth = 2, label = 'Predito')
-    ax.set_xlabel('$x$')
-    ax.set_ylabel('$u(t,x)$')    
-    ax.set_title('$t = 0.25$', fontsize = 10)
-    ax.axis('square')
-    ax.set_xlim([-1.1,1.1])
-    ax.set_ylim([-1.1,1.1])
-    
-    ax = plt.subplot(gs1[0, 1])
-    ax.plot(x_sol,Exact_sol[sample2,:], 'b-', linewidth = 2, label = 'Exato')       
-    ax.plot(x_sol,U_pred[sample2,:], 'r--', linewidth = 2, label = 'Predito')
-    ax.set_xlabel('$x$')
-    ax.set_ylabel('$u(t,x)$')
-    ax.axis('square')
-    ax.set_xlim([-1.1,1.1])
-    ax.set_ylim([-1.1,1.1])
-    ax.set_title('$t = 0.50$', fontsize = 10)
-    ax.legend(loc='upper center', bbox_to_anchor=(0.5, -0.35), ncol=5, frameon=False)
-    
-    ax = plt.subplot(gs1[0, 2])
-    ax.plot(x_sol,Exact_sol[sample3,:], 'b-', linewidth = 2, label = 'Exato')       
-    ax.plot(x_sol,U_pred[sample3,:], 'r--', linewidth = 2, label = 'Predito')
-    ax.set_xlabel('$x$')
-    ax.set_ylabel('$u(t,x)$')
-    ax.axis('square')
-    ax.set_xlim([-1.1,1.1])
-    ax.set_ylim([-1.1,1.1])    
-    ax.set_title('$t = 0.75$', fontsize = 10)
-    
-    Name = namer('PlotMaziar', 'BurgersVis_igual', elapsed)
-    savefig('./Figures/{}'.format(Name))  
+    ############# Meus plots ###############
+    ######################################## 
+
+    plot_aux(U_pred.T, x_sol, t_sol, ('diff', 'previsto'), 'Advec_Esp', elapsed, Exact = Exact_sol.T)
+
+    plt.clf()
+
 
     print('Terminado')

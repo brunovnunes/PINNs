@@ -64,8 +64,9 @@ class Advec:
         xc = state.grid.x.centers
 
         ## -- Condições iniciais -- ##
-
-        state.q[0,:] = exp(-0.5*(xc/0.1)**2) 
+        
+        state.q[0,:] = exp(-(xc/3.5)**2)
+        #state.q[0,:] = exp(-0.5*(xc/0.1)**2) 
         #state.q[0,:] = -sin(pi*xc)
         #state.q[0,xc<=1] = xc[xc<=1]
         #state.q[0,xc>1] = 2-xc[xc>1]

@@ -7,14 +7,14 @@ import matplotlib.pyplot as plt
 Explore = input('Qual o tempo de treinamento da NN a ser analisada? ')
 
 
-U_pred = loadtxt('./Data/NN_Export/NN_treino({})_BurgersVis_DadosPreditos.txt'.format(Explore))
-Exact  = loadtxt('./Data/NN_Export/NN_treino({})_BurgersVis_DadosExatos.txt'.format(Explore))
+U_pred = loadtxt('./Data/NN_Export/NN_treino({})_Advec_DadosPreditos.txt'.format(Explore))
+Exact  = loadtxt('./Data/NN_Export/NN_treino({})_Advec_DadosExatos.txt'.format(Explore))
 
 U_pred = U_pred.T
 Exact = Exact.T
 
-eixoX = loadtxt('./Data/Sol_BurgersVis_X.txt')
-eixoT = loadtxt('./Data/Sol_BurgersVis_T.txt')
+eixoX = loadtxt('./Data/Sol_Advec_X.txt')
+eixoT = loadtxt('./Data/Sol_Advec_T.txt')
 
 
 Abs_Diff = abs(Exact - U_pred)
@@ -39,7 +39,7 @@ plt.savefig('./Figures/Exploring/Erro_x_{}s.png'.format(Explore), dpi=300)
 ######################Plotando os erros################################
 #######################################################################
 
-for i in range(0,100,20):
+for i in range(0,200,20):
     plt.figure(i)    
     plt.plot(eixoX, Exact[i], 'b-', linewidth=4)
     plt.plot(eixoX, U_pred[i], 'r--', linewidth=3)

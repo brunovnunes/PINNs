@@ -316,8 +316,7 @@ class DeepHPM:
     
     def callback(self, loss):
         print('Loss: %e' % (loss))
-        #with open('Log_advec.txt', 'w+') as f:
-        #    f.write('{}\n'.format(loss))
+
         
     def sol_train(self, N_iter):
         tf_dict = {self.t0_tf: self.t0, self.x0_tf: self.x0,
@@ -360,11 +359,11 @@ if __name__ == "__main__":
     name = name.replace('_','\_')
 
     # Doman bounds
-    lb_idn = np.array([0.0, -8.0])
-    ub_idn = np.array([10.0, 8.0])
+    lb_idn = np.array([0.0, 0.0])
+    ub_idn = np.array([10.0, 10.03921568627451])
     
-    lb_sol = np.array([0.0, -8.0])
-    ub_sol = np.array([10.0, 8.0])
+    lb_sol = np.array([0.0, 0.0])
+    ub_sol = np.array([10.0, 10.03921568627451])
     
     #lb_idn = np.array([0.0, -1.0])
     #ub_idn = np.array([1.0, 0.99])
@@ -465,12 +464,12 @@ if __name__ == "__main__":
 
     t_init = time.time()
 
-    model.idn_u_train(N_iter=0)
+    model.idn_u_train(N_iter=100)
 
     t_idn_u_train = time.time()
     print(30*'#'+'\n Treino U finalizado')
 
-    model.idn_f_train(N_iter=0)
+    model.idn_f_train(N_iter=1000)
     t_idn_f_train = time.time()
     print(30*'#'+'\n Treino F finalizado')
 
@@ -485,7 +484,7 @@ if __name__ == "__main__":
     # Train the solver
     t_pre_sol_train = time.time()
 
-    model.sol_train(N_iter=0) ## Este também demora muito
+    model.sol_train(N_iter=1000) ## Este também demora muito
     print(30*'#'+'\n Treino Sol finalizado')
     
     send_2 = send_end_message(name)
@@ -575,7 +574,7 @@ if __name__ == "__main__":
     line = np.linspace(lb_sol[1], ub_sol[1], 2)[:,None]
     ax.plot(t_idn[index]*np.ones((2,1)), line, 'w-', linewidth = 1)
     
-    savefig('./Figures/Advec_Esp{}'.format(elapsed))
+    savefig('./Figures/Advec_Adam{}'.format(elapsed))
 
     fig, ax = newfig(1.0, 1.1)
     ax.axis('off')
@@ -585,7 +584,7 @@ if __name__ == "__main__":
     ############# Meus plots ###############
     ######################################## 
 
-    plot_aux(U_pred.T, x_sol, t_sol, ('diff', 'previsto'), 'Advec_Esp', elapsed, Exact = Exact_sol.T)
+    plot_aux(U_pred.T, x_sol, t_sol, ('diff', 'previsto'), 'Advec_Adam', elapsed, Exact = Exact_sol.T)
 
     plt.clf()
 

@@ -65,13 +65,13 @@ class Advec:
 
         ## -- Condições iniciais -- ##
         
-        state.q[0,:] = exp(-(xc/3.5)**2)
+        state.q[0,:] = exp(-((xc-5)/2)**2)
         #state.q[0,:] = exp(-0.5*(xc/0.1)**2) 
         #state.q[0,:] = -sin(pi*xc)
         #state.q[0,xc<=1] = xc[xc<=1]
         #state.q[0,xc>1] = 2-xc[xc>1]
         #state.q[0,xc>2] = 0*xc[xc>2]
-        state.problem_data['u'] = 1.0 # Para definir se utiliza-se entropy fix (?)
+        state.problem_data['u'] = 0.50 # Para definir se utiliza-se entropy fix (?)
 	
 
         ## -- Iniciando o controlador da simulação -- ##

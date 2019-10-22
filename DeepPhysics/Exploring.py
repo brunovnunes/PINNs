@@ -13,8 +13,8 @@ Exact  = loadtxt('./Data/NN_Export/NN_treino({})_Advec_DadosExatos.txt'.format(E
 U_pred = U_pred.T
 Exact = Exact.T
 
-eixoX = loadtxt('./Data/Sol_Advec_X.txt')
-eixoT = loadtxt('./Data/Sol_Advec_T.txt')
+eixoX = loadtxt('./Data/Antigos/Sol_Advec_X.txt')
+eixoT = loadtxt('./Data/Antigos/Sol_Advec_T.txt')
 
 
 Abs_Diff = abs(Exact - U_pred)

@@ -1,8 +1,0 @@
-Tempos de treinamento (Formato hh:mm:ss)
-Tempo total de treinamento: 0:06:11.248678
- 
-Treinamento da idn U: 0:00:13.189480
-Treinamento da idn F: 0:00:05.380523
-Previsão da idn: 0:00:00.238334
-Treinamento da solução: 0:05:52.440341
-Previsão da solução: 0:00:00.363719

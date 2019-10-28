@@ -47,7 +47,7 @@ def neural_net(X, weights, biases):
     for l in range(0,num_layers-2):
         W = weights[l]
         b = biases[l]
-        H = tf.tanh(tf.add(tf.matmul(H, W), b))
+        H = tf.sin(tf.add(tf.matmul(H, W), b))
     W = weights[-1]
     b = biases[-1]
     Y = tf.add(tf.matmul(H, W), b)
@@ -275,10 +275,9 @@ class DeepHPM:
         
         # loss for Solution
         self.sol_loss = tf.reduce_sum(tf.square(self.u0_tf - self.u0_pred)) + \
-                        tf.reduce_sum(tf.square(self.u_lb_pred - self.u_ub_pred)) + \
-                        tf.reduce_sum(tf.square(self.u_x_lb_pred - self.u_x_ub_pred)) + \
                         tf.reduce_sum(tf.square(self.sol_f_pred))
-        
+                        #tf.reduce_sum(tf.square(self.u_lb_pred - self.u_ub_pred)) + \
+                        #tf.reduce_sum(tf.square(self.u_x_lb_pred - self.u_x_ub_pred)) + \
         # Optimizer for Solution
         self.sol_optimizer = tf.contrib.opt.ScipyOptimizerInterface(self.sol_loss,
                              var_list = self.weights + self.biases,
@@ -360,10 +359,10 @@ if __name__ == "__main__":
 
     # Doman bounds
     lb_idn = np.array([0.0, 0.0])
-    ub_idn = np.array([10.0, 10.03921568627451])
+    ub_idn = np.array([10.0, 10.0])
     
     lb_sol = np.array([0.0, 0.0])
-    ub_sol = np.array([10.0, 10.03921568627451])
+    ub_sol = np.array([10.0, 10.0])
     
     #lb_idn = np.array([0.0, -1.0])
     #ub_idn = np.array([1.0, 0.99])
@@ -378,7 +377,7 @@ if __name__ == "__main__":
     data_idn_x = np.loadtxt('./Data/Sol_Advec_X.txt')
 
     t_idn = data_idn_t.flatten()[:,None]
-    x_idn = data_idn_x.flatten()[:-1,None]
+    x_idn = data_idn_x.flatten()[:,None]
     Exact_idn = data_idn[:, 5:].T
     
     T_idn, X_idn = np.meshgrid(t_idn,x_idn)
@@ -464,27 +463,27 @@ if __name__ == "__main__":
 
     t_init = time.time()
 
-    model.idn_u_train(N_iter=100)
+    model.idn_u_train(N_iter=0)
 
     t_idn_u_train = time.time()
     print(30*'#'+'\n Treino U finalizado')
 
-    model.idn_f_train(N_iter=1000)
+    model.idn_f_train(N_iter=0)
     t_idn_f_train = time.time()
     print(30*'#'+'\n Treino F finalizado')
 
     
     u_pred_identifier, f_pred_identifier = model.idn_predict(t_idn_star, x_idn_star)
     
-    #error_u_identifier = np.linalg.norm(u_idn_star-u_pred_identifier,2)/np.linalg.norm(u_idn_star,2)
-    #print('Error u: %e' % (error_u_identifier))
+    error_u_identifier = np.linalg.norm(u_idn_star-u_pred_identifier,2)/np.linalg.norm(u_idn_star,2)
+    print('Error u: %e' % (error_u_identifier))
 
     ### Solution ###
     
     # Train the solver
     t_pre_sol_train = time.time()
 
-    model.sol_train(N_iter=1000) ## Este também demora muito
+    model.sol_train(N_iter=0)
     print(30*'#'+'\n Treino Sol finalizado')
     
     send_2 = send_end_message(name)
@@ -496,10 +495,10 @@ if __name__ == "__main__":
     u_pred_idn, f_pred_idn = model.sol_predict(t_idn_star, x_idn_star)
     
     t_sol_pred = time.time()
-    #error_u = np.linalg.norm(u_sol_star-u_pred,2)/np.linalg.norm(u_sol_star,2)
-    #error_u_idn = np.linalg.norm(u_idn_star-u_pred_idn,2)/np.linalg.norm(u_idn_star,2)
-    #print('Error u: %e' % (error_u))
-    #print('Error u (idn): %e' % (error_u_idn))
+    error_u = np.linalg.norm(u_sol_star-u_pred,2)/np.linalg.norm(u_sol_star,2)
+    error_u_idn = np.linalg.norm(u_idn_star-u_pred_idn,2)/np.linalg.norm(u_idn_star,2)
+    print('Error u: %e' % (error_u))
+    print('Error u (idn): %e' % (error_u_idn))
 
     U_pred = griddata(X_sol_star, u_pred.flatten(), (T_sol, X_sol), method='cubic')
     
@@ -515,21 +514,21 @@ if __name__ == "__main__":
     np.savetxt('./Data/NN_Export/{}.txt'.format(Predito), U_pred)
     np.savetxt('./Data/NN_Export/{}.txt'.format(Exato), Exact_sol)
     
-    with open('Log_advec_{}.txt'.format(elapsed), 'w+') as f:
-        T_tot = elapsed
-        T_idn_u = str(timedelta(seconds = (t_idn_u_train - t_init)))
-        T_idn_f = str(timedelta(seconds = (t_idn_f_train - t_idn_u_train)))
-        T_predict_1 = str(timedelta(seconds = (t_pre_sol_train - t_idn_f_train)))
-        T_sol = str(timedelta(seconds = (t_sol_train - t_pre_sol_train)))
-        T_sol_pred = str(timedelta(seconds = (t_sol_pred - t_sol_train)))
-        
-        f.write('Tempos de treinamento (Formato hh:mm:ss)\n')
-        f.write('Tempo total de treinamento: ' + T_tot + '\n \n' +
-                'Treinamento da idn U: ' + T_idn_u + '\n' +
-                'Treinamento da idn F: ' + T_idn_f + '\n' +
-                'Previsão da idn: ' + T_predict_1 + '\n' +
-                'Treinamento da solução: ' + T_sol + '\n' +
-                'Previsão da solução: ' + T_sol_pred + '\n')
+    #with open('Log_advec_{}.txt'.format(elapsed), 'w+') as f:
+    #    T_tot = elapsed
+    #    T_idn_u = str(timedelta(seconds = (t_idn_u_train - t_init)))
+    #    T_idn_f = str(timedelta(seconds = (t_idn_f_train - t_idn_u_train)))
+    #    T_predict_1 = str(timedelta(seconds = (t_pre_sol_train - t_idn_f_train)))
+    #    T_sol = str(timedelta(seconds = (t_sol_train - t_pre_sol_train)))
+    #    T_sol_pred = str(timedelta(seconds = (t_sol_pred - t_sol_train)))
+    #    
+    #    f.write('Tempos de treinamento (Formato hh:mm:ss)\n')
+    #    f.write('Tempo total de treinamento: ' + T_tot + '\n \n' +
+    #            'Treinamento da idn U: ' + T_idn_u + '\n' +
+    #            'Treinamento da idn F: ' + T_idn_f + '\n' +
+    #            'Previsão da idn: ' + T_predict_1 + '\n' +
+    #            'Treinamento da solução: ' + T_sol + '\n' +
+    #            'Previsão da solução: ' + T_sol_pred + '\n')
     
     
     ######################################################################
@@ -544,7 +543,7 @@ if __name__ == "__main__":
     gs = gridspec.GridSpec(1, 2)
     gs.update(top=0.8, bottom=0.2, left=0.1, right=0.9, wspace=0.5)
     ax = plt.subplot(gs[:, 0])
-    h = ax.imshow(Exact_sol, interpolation='nearest', cmap='rainbow', 
+    h = ax.imshow(Exact_sol, interpolation='nearest', cmap='jet', 
                   extent=[lb_sol[0], ub_sol[0], lb_sol[1], ub_sol[1]],
                   origin='lower', aspect='auto')
     divider = make_axes_locatable(ax)
@@ -560,7 +559,7 @@ if __name__ == "__main__":
     
     ########     Exact p(t,x,y)     ########### 
     ax = plt.subplot(gs[:, 1])
-    h = ax.imshow(U_pred, interpolation='nearest', cmap='rainbow', 
+    h = ax.imshow(U_pred, interpolation='nearest', cmap='jet', 
                   extent=[lb_sol[0], ub_sol[0], lb_sol[1], ub_sol[1]], 
                   origin='lower', aspect='auto')
     divider = make_axes_locatable(ax)
@@ -574,7 +573,7 @@ if __name__ == "__main__":
     line = np.linspace(lb_sol[1], ub_sol[1], 2)[:,None]
     ax.plot(t_idn[index]*np.ones((2,1)), line, 'w-', linewidth = 1)
     
-    savefig('./Figures/Advec_Adam{}'.format(elapsed))
+    savefig('./Figures/Advec_27_out_{}'.format(elapsed))
 
     fig, ax = newfig(1.0, 1.1)
     ax.axis('off')
@@ -584,7 +583,7 @@ if __name__ == "__main__":
     ############# Meus plots ###############
     ######################################## 
 
-    plot_aux(U_pred.T, x_sol, t_sol, ('diff', 'previsto'), 'Advec_Adam', elapsed, Exact = Exact_sol.T)
+    plot_aux(U_pred.T, x_sol, t_sol, ('diff', 'previsto'), 'Advec_27out', elapsed, Exact = Exact_sol.T)
 
     plt.clf()
 

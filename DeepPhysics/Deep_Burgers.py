@@ -275,9 +275,12 @@ class DeepHPM:
         
         # loss for Solution
         self.sol_loss = tf.reduce_sum(tf.square(self.u0_tf - self.u0_pred)) + \
-                        tf.reduce_sum(tf.square(self.sol_f_pred))
+                        tf.reduce_sum(tf.square(self.sol_f_pred)) +\
+                        tf.reduce_sum(tf.square(self.u_lb_pred))
+                        #tf.reduce_sum(tf.square(self.u_ub_pred))
                         #tf.reduce_sum(tf.square(self.u_lb_pred - self.u_ub_pred)) + \
                         #tf.reduce_sum(tf.square(self.u_x_lb_pred - self.u_x_ub_pred)) + \
+
         # Optimizer for Solution
         self.sol_optimizer = tf.contrib.opt.ScipyOptimizerInterface(self.sol_loss,
                              var_list = self.weights + self.biases,
@@ -358,11 +361,11 @@ if __name__ == "__main__":
     name = name.replace('_','\_')
 
     # Doman bounds
-    lb_idn = np.array([0.0, 0.0])
-    ub_idn = np.array([10.0, 10.0])
+    lb_idn = np.array([0.0, -8.0])
+    ub_idn = np.array([10.0, 8.0])
     
-    lb_sol = np.array([0.0, 0.0])
-    ub_sol = np.array([10.0, 10.0])
+    lb_sol = np.array([0.0, -8.0])
+    ub_sol = np.array([10.0, 8.0])
     
     #lb_idn = np.array([0.0, -1.0])
     #ub_idn = np.array([1.0, 0.99])
@@ -372,13 +375,13 @@ if __name__ == "__main__":
     
     ### Load Data ###
     
-    data_idn = np.loadtxt('./Data/Sol_Advec.txt')
-    data_idn_t = np.loadtxt('./Data/Sol_Advec_T.txt')
-    data_idn_x = np.loadtxt('./Data/Sol_Advec_X.txt')
+    data_idn = np.loadtxt('./Data/Sol_BurgersVis.txt')
+    data_idn_t = np.loadtxt('./Data/Sol_BurgersVis_T.txt')
+    data_idn_x = np.loadtxt('./Data/Sol_BurgersVis_X.txt')
 
     t_idn = data_idn_t.flatten()[:,None]
     x_idn = data_idn_x.flatten()[:,None]
-    Exact_idn = data_idn[:, 5:].T
+    Exact_idn = data_idn[:, :]
     
     T_idn, X_idn = np.meshgrid(t_idn,x_idn)
 
@@ -395,13 +398,13 @@ if __name__ == "__main__":
     
     #
     
-    data_sol = np.loadtxt('./Data/Sol_Advec.txt')
-    data_sol_t = np.loadtxt('./Data/Sol_Advec_T.txt')
-    data_sol_x = np.loadtxt('./Data/Sol_Advec_X.txt')
+    data_sol = np.loadtxt('./Data/Sol_BurgersVis.txt')
+    data_sol_t = np.loadtxt('./Data/Sol_BurgersVis_T.txt')
+    data_sol_x = np.loadtxt('./Data/Sol_BurgersVis_X.txt')
 
     t_sol = data_sol_t.flatten()[:,None]
     x_sol = data_sol_x.flatten()[:,None]
-    Exact_sol = data_sol[:, 5:].T
+    Exact_sol = data_sol[:, :]
 
     sample1 = int(Exact_sol[:,1].size*0.25)
     sample2 = int(Exact_sol[:,1].size*0.50)
@@ -508,13 +511,13 @@ if __name__ == "__main__":
     
     elapsed = str(timedelta(seconds = (t_sol_train - t_init)))
 
-    Predito = namer('DadosPreditos', 'Advec', elapsed)
-    Exato = namer('DadosExatos', 'Advec', elapsed)
+    Predito = namer('DadosPreditos', 'BurgersVis', elapsed)
+    Exato = namer('DadosExatos', 'BurgersVis', elapsed)
     
     np.savetxt('./Data/NN_Export/{}.txt'.format(Predito), U_pred)
     np.savetxt('./Data/NN_Export/{}.txt'.format(Exato), Exact_sol)
     
-    #with open('Log_advec_{}.txt'.format(elapsed), 'w+') as f:
+    #with open('Log_BurgersVis_{}.txt'.format(elapsed), 'w+') as f:
     #    T_tot = elapsed
     #    T_idn_u = str(timedelta(seconds = (t_idn_u_train - t_init)))
     #    T_idn_f = str(timedelta(seconds = (t_idn_f_train - t_idn_u_train)))
@@ -573,7 +576,7 @@ if __name__ == "__main__":
     line = np.linspace(lb_sol[1], ub_sol[1], 2)[:,None]
     ax.plot(t_idn[index]*np.ones((2,1)), line, 'w-', linewidth = 1)
     
-    savefig('./Figures/Advec_27_out_{}'.format(elapsed))
+    savefig('./Figures/BurgersVis_28_out_{}'.format(elapsed))
 
     fig, ax = newfig(1.0, 1.1)
     ax.axis('off')
@@ -583,7 +586,7 @@ if __name__ == "__main__":
     ############# Meus plots ###############
     ######################################## 
 
-    plot_aux(U_pred.T, x_sol, t_sol, ('diff', 'previsto'), 'Advec_27out', elapsed, Exact = Exact_sol.T)
+    plot_aux(U_pred.T, x_sol, t_sol, ('diff', 'previsto'), 'BurgersVis_28out', elapsed, Exact = Exact_sol.T)
 
     plt.clf()
 

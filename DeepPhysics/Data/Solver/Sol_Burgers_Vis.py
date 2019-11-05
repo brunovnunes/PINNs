@@ -9,7 +9,7 @@ import numpy as np
 import burgers_viscous_time_exact1 as BurVis
 import matplotlib.pyplot as plt
 
-nu = 0.01/np.pi             # Viscosidade
+nu = 0.1            # Viscosidade
 vxn = 256                   # Número de elementos de X
 vx = np.linspace(-8,8, vxn, endpoint=False) # Pontos X
 vtn = 201                   # Número de pontos 
@@ -18,11 +18,11 @@ qn = 400                    # Grau do polinômio de Hermite
 
 A = BurVis.burgers_viscous_time_exact1(nu, vxn, vx, vtn, vt, qn)
 
-name = 'Sol_BurgersVis.txt'
+name = '../Sol_BurgersVis2.txt'
 
 np.savetxt(name, A)
-np.savetxt('./Data/Sol_BurgersVis_T.txt', vt)
-np.savetxt('./Data/Sol_BurgersVis_X.txt', vx)
+np.savetxt('../Sol_BurgersVis2_T.txt', vt)
+np.savetxt('../Sol_BurgersVis2_X.txt', vx)
 
 ## -- Plotando -- ##
 plt.imshow(A, cmap='rainbow', extent=(vt.min(), vt.max(),vx.min(), vx.max()), aspect='auto')

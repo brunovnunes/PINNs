@@ -53,8 +53,10 @@ class Burgers:
 
         ## -- Condições iniciais -- ##
 
-        state.q[0,:] = -sin(pi * xc)
-        state.problem_data['efix'] = False # Para definir se utiliza-se entropy fix (?)
+        state.q[0,:] = -sin((pi/8) * xc)
+        #state.q[0,:] = -sin(pi * xc)
+        state.problem_data['efix'] = True
+        # Para definir se utiliza-se entropy fix (?)
 
         ## -- Iniciando o controlador da simulação -- ##
         controller = pyclaw.Controller()

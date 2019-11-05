@@ -41,13 +41,17 @@ def xavier_init(size):
     xavier_stddev = np.sqrt(2/(in_dim + out_dim))
     return tf.Variable(tf.truncated_normal([in_dim, out_dim], stddev=xavier_stddev, dtype=tf.float32), dtype=tf.float32)
 
+def soft_sign(x):
+    return tf.divide(x, tf.abs(x)+1)
+
+
 def neural_net(X, weights, biases):
     num_layers = len(weights) + 1
     H = X
     for l in range(0,num_layers-2):
         W = weights[l]
         b = biases[l]
-        H = tf.sin(tf.add(tf.matmul(H, W), b))
+        H = tf.nn.relu(tf.add(tf.matmul(H, W), b))
     W = weights[-1]
     b = biases[-1]
     Y = tf.add(tf.matmul(H, W), b)
@@ -276,10 +280,10 @@ class DeepHPM:
         # loss for Solution
         self.sol_loss = tf.reduce_sum(tf.square(self.u0_tf - self.u0_pred)) + \
                         tf.reduce_sum(tf.square(self.sol_f_pred)) +\
-                        tf.reduce_sum(tf.square(self.u_lb_pred))
+                        tf.reduce_sum(tf.square(self.u_lb_pred - self.u_ub_pred)) + \
+                        tf.reduce_sum(tf.square(self.u_x_lb_pred - self.u_x_ub_pred))
+                        #tf.reduce_sum(tf.square(self.u_lb_pred)) +\
                         #tf.reduce_sum(tf.square(self.u_ub_pred))
-                        #tf.reduce_sum(tf.square(self.u_lb_pred - self.u_ub_pred)) + \
-                        #tf.reduce_sum(tf.square(self.u_x_lb_pred - self.u_x_ub_pred)) + \
 
         # Optimizer for Solution
         self.sol_optimizer = tf.contrib.opt.ScipyOptimizerInterface(self.sol_loss,
@@ -375,17 +379,17 @@ if __name__ == "__main__":
     
     ### Load Data ###
     
-    data_idn = np.loadtxt('./Data/Sol_BurgersVis.txt')
-    data_idn_t = np.loadtxt('./Data/Sol_BurgersVis_T.txt')
-    data_idn_x = np.loadtxt('./Data/Sol_BurgersVis_X.txt')
+    data_idn = np.loadtxt('./Data/Sol_BurgersInv.txt')
+    data_idn_t = np.loadtxt('./Data/Sol_BurgersInv_T.txt')
+    data_idn_x = np.loadtxt('./Data/Sol_BurgersInv_X.txt')
 
     t_idn = data_idn_t.flatten()[:,None]
     x_idn = data_idn_x.flatten()[:,None]
-    Exact_idn = data_idn[:, :]
+    Exact_idn = data_idn[:, 5:].T
     
     T_idn, X_idn = np.meshgrid(t_idn,x_idn)
 
-    keep = 2/3
+    keep = 5/6
     index = int(keep*t_idn.shape[0])
     T_idn = T_idn[:,0:index]
     X_idn = X_idn[:,0:index]
@@ -398,13 +402,13 @@ if __name__ == "__main__":
     
     #
     
-    data_sol = np.loadtxt('./Data/Sol_BurgersVis.txt')
-    data_sol_t = np.loadtxt('./Data/Sol_BurgersVis_T.txt')
-    data_sol_x = np.loadtxt('./Data/Sol_BurgersVis_X.txt')
+    data_sol = np.loadtxt('./Data/Sol_BurgersInv.txt')
+    data_sol_t = np.loadtxt('./Data/Sol_BurgersInv_T.txt')
+    data_sol_x = np.loadtxt('./Data/Sol_BurgersInv_X.txt')
 
     t_sol = data_sol_t.flatten()[:,None]
     x_sol = data_sol_x.flatten()[:,None]
-    Exact_sol = data_sol[:, :]
+    Exact_sol = data_sol[:, 5:].T
 
     sample1 = int(Exact_sol[:,1].size*0.25)
     sample2 = int(Exact_sol[:,1].size*0.50)
@@ -511,8 +515,8 @@ if __name__ == "__main__":
     
     elapsed = str(timedelta(seconds = (t_sol_train - t_init)))
 
-    Predito = namer('DadosPreditos', 'BurgersVis', elapsed)
-    Exato = namer('DadosExatos', 'BurgersVis', elapsed)
+    Predito = namer('DadosPreditos', 'BurgersInv', elapsed)
+    Exato = namer('DadosExatos', 'BurgersInv', elapsed)
     
     np.savetxt('./Data/NN_Export/{}.txt'.format(Predito), U_pred)
     np.savetxt('./Data/NN_Export/{}.txt'.format(Exato), Exact_sol)
@@ -576,7 +580,7 @@ if __name__ == "__main__":
     line = np.linspace(lb_sol[1], ub_sol[1], 2)[:,None]
     ax.plot(t_idn[index]*np.ones((2,1)), line, 'w-', linewidth = 1)
     
-    savefig('./Figures/BurgersVis_28_out_{}'.format(elapsed))
+    savefig('./Figures/SIG_BurgersInv{}'.format(elapsed))
 
     fig, ax = newfig(1.0, 1.1)
     ax.axis('off')
@@ -586,7 +590,7 @@ if __name__ == "__main__":
     ############# Meus plots ###############
     ######################################## 
 
-    plot_aux(U_pred.T, x_sol, t_sol, ('diff', 'previsto'), 'BurgersVis_28out', elapsed, Exact = Exact_sol.T)
+    plot_aux(U_pred.T, x_sol, t_sol, ('diff', 'previsto'), 'BurgersInv', elapsed, Exact = Exact_sol.T)
 
     plt.clf()
 

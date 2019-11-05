@@ -7,14 +7,14 @@ import matplotlib.pyplot as plt
 Explore = input('Qual o tempo de treinamento da NN a ser analisada? ')
 
 
-U_pred = loadtxt('./Data/NN_Export/NN_treino({})_Advec_DadosPreditos.txt'.format(Explore))
-Exact  = loadtxt('./Data/NN_Export/NN_treino({})_Advec_DadosExatos.txt'.format(Explore))
+U_pred = loadtxt('./Data/NN_Export/NN_treino({})_BurgersVis_DadosPreditos.txt'.format(Explore))
+Exact  = loadtxt('./Data/NN_Export/NN_treino({})_BurgersVis_DadosExatos.txt'.format(Explore))
 
 U_pred = U_pred.T
 Exact = Exact.T
 
-eixoX = loadtxt('./Data/Antigos/Sol_Advec_X.txt')
-eixoT = loadtxt('./Data/Antigos/Sol_Advec_T.txt')
+eixoX = loadtxt('./Data/Sol_BurgersVis2_X.txt')
+eixoT = loadtxt('./Data/Sol_BurgersVis2_T.txt')
 
 
 Abs_Diff = abs(Exact - U_pred)
@@ -26,14 +26,14 @@ plt.figure(1)
 plt.plot(eixoT, Error_t)
 plt.title('Erro ao longo de t')
 plt.xlabel('t')
-plt.savefig('./Figures/Exploring/Erro_t_{}s.png'.format(Explore), dpi=300)
+plt.savefig('./Figures/Exploring/Erro_t_BurgresVis{}s.png'.format(Explore), dpi=300)
 
 
 plt.figure(2)
 plt.plot(eixoX, Error_x)
 plt.title('Erro ao longo de x')
 plt.xlabel('x')
-plt.savefig('./Figures/Exploring/Erro_x_{}s.png'.format(Explore), dpi=300)
+plt.savefig('./Figures/Exploring/Erro_x_BurgersVis{}s.png'.format(Explore), dpi=300)
 
 #######################################################################
 ######################Plotando os erros################################
@@ -46,7 +46,7 @@ for i in range(0,200,20):
     plt.legend(('Exato, Previsto'))
     plt.title('Diferença entre previsto e exato para o tempo {}s na NN {}s'.format(i/100, Explore))
     plt.xlabel('X')
-    plt.savefig('./Figures/Exploring/NN_{}-corte{}s.png'.format(Explore, i/100), dpi=300)
+    plt.savefig('./Figures/Exploring/NN_BurgersVis{}-corte{}s.png'.format(Explore, i/100), dpi=300)
 print(20*'#')
 print(5*'#' + 'Terminado' + 6*'#')
 print(20*'#')

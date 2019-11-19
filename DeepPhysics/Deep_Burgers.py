@@ -44,6 +44,12 @@ def xavier_init(size):
 def soft_sign(x):
     return tf.divide(x, tf.abs(x)+1)
 
+def my_sign(x):
+    return tf.divide(4*x, 1+4*tf.square(x))
+
+def swift(x):
+    hold = tf.tanh(tf.log(1+tf.exp(x)))
+    return tf.matmul(x, hold)
 
 def neural_net(X, weights, biases):
     num_layers = len(weights) + 1
@@ -51,7 +57,7 @@ def neural_net(X, weights, biases):
     for l in range(0,num_layers-2):
         W = weights[l]
         b = biases[l]
-        H = tf.nn.relu(tf.add(tf.matmul(H, W), b))
+        H = tf.math.softplus(tf.add(tf.matmul(H, W), b))
     W = weights[-1]
     b = biases[-1]
     Y = tf.add(tf.matmul(H, W), b)
@@ -580,7 +586,7 @@ if __name__ == "__main__":
     line = np.linspace(lb_sol[1], ub_sol[1], 2)[:,None]
     ax.plot(t_idn[index]*np.ones((2,1)), line, 'w-', linewidth = 1)
     
-    savefig('./Figures/SIG_BurgersInv{}'.format(elapsed))
+    savefig('./Figures/STEP_BurgersInv{}'.format(elapsed))
 
     fig, ax = newfig(1.0, 1.1)
     ax.axis('off')

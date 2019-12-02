@@ -57,7 +57,7 @@ def neural_net(X, weights, biases):
     for l in range(0,num_layers-2):
         W = weights[l]
         b = biases[l]
-        H = tf.math.softplus(tf.add(tf.matmul(H, W), b))
+        H = soft_sign(tf.add(tf.matmul(H, W), b))
     W = weights[-1]
     b = biases[-1]
     Y = tf.add(tf.matmul(H, W), b)
@@ -366,7 +366,9 @@ class DeepHPM:
 ################################ Main Function ################################
 ###############################################################################
 
-if __name__ == "__main__": 
+#if __name__ == "__main__": 
+def RunNN(pde_layers):
+
     name = str(os.path.basename(__file__))
     name = name.replace('_','\_')
 
@@ -395,7 +397,7 @@ if __name__ == "__main__":
     
     T_idn, X_idn = np.meshgrid(t_idn,x_idn)
 
-    keep = 5/6
+    keep = 2/5
     index = int(keep*t_idn.shape[0])
     T_idn = T_idn[:,0:index]
     X_idn = X_idn[:,0:index]
@@ -457,7 +459,7 @@ if __name__ == "__main__":
         
     # Layers
     u_layers = [2, 50, 50, 50, 50, 1]
-    pde_layers = [3, 100, 100, 1]
+    #pde_layers = [3, 100, 100, 1]
     
     layers = [2, 50, 50, 50, 50, 1]
     
@@ -527,21 +529,22 @@ if __name__ == "__main__":
     np.savetxt('./Data/NN_Export/{}.txt'.format(Predito), U_pred)
     np.savetxt('./Data/NN_Export/{}.txt'.format(Exato), Exact_sol)
     
-    #with open('Log_BurgersVis_{}.txt'.format(elapsed), 'w+') as f:
-    #    T_tot = elapsed
-    #    T_idn_u = str(timedelta(seconds = (t_idn_u_train - t_init)))
-    #    T_idn_f = str(timedelta(seconds = (t_idn_f_train - t_idn_u_train)))
-    #    T_predict_1 = str(timedelta(seconds = (t_pre_sol_train - t_idn_f_train)))
-    #    T_sol = str(timedelta(seconds = (t_sol_train - t_pre_sol_train)))
-    #    T_sol_pred = str(timedelta(seconds = (t_sol_pred - t_sol_train)))
-    #    
-    #    f.write('Tempos de treinamento (Formato hh:mm:ss)\n')
-    #    f.write('Tempo total de treinamento: ' + T_tot + '\n \n' +
-    #            'Treinamento da idn U: ' + T_idn_u + '\n' +
-    #            'Treinamento da idn F: ' + T_idn_f + '\n' +
-    #            'Previsão da idn: ' + T_predict_1 + '\n' +
-    #            'Treinamento da solução: ' + T_sol + '\n' +
-    #            'Previsão da solução: ' + T_sol_pred + '\n')
+    with open('Log_BurgersVis_{}.txt'.format(elapsed), 'w+') as f:
+        T_tot = elapsed
+        T_idn_u = str(timedelta(seconds = (t_idn_u_train - t_init)))
+        T_idn_f = str(timedelta(seconds = (t_idn_f_train - t_idn_u_train)))
+        T_predict_1 = str(timedelta(seconds = (t_pre_sol_train - t_idn_f_train)))
+        T_sol = str(timedelta(seconds = (t_sol_train - t_pre_sol_train)))
+        T_sol_pred = str(timedelta(seconds = (t_sol_pred - t_sol_train)))
+        
+        f.write('Tempos de treinamento (Formato hh:mm:ss)\n')
+        f.write('Tempo total de treinamento: ' + T_tot + '\n \n' +
+                'Treinamento da idn U: ' + T_idn_u + '\n' +
+                'Treinamento da idn F: ' + T_idn_f + '\n' +
+                'Previsão da idn: ' + T_predict_1 + '\n' +
+                'Treinamento da solução: ' + T_sol + '\n' +
+                'Previsão da solução: ' + T_sol_pred + '\n'+
+                'Utilizando a soft_sign e a Seno')
     
     
     ######################################################################
@@ -586,19 +589,19 @@ if __name__ == "__main__":
     line = np.linspace(lb_sol[1], ub_sol[1], 2)[:,None]
     ax.plot(t_idn[index]*np.ones((2,1)), line, 'w-', linewidth = 1)
     
-    savefig('./Figures/STEP_BurgersInv{}'.format(elapsed))
+    savefig('./Figures/Soft_BurgersInv{}_layers{}'.format(elapsed, pde_layers))
 
     fig, ax = newfig(1.0, 1.1)
     ax.axis('off')
 
-    plt.clf()
+    #plt.clf()
     ########################################
     ############# Meus plots ###############
     ######################################## 
 
-    plot_aux(U_pred.T, x_sol, t_sol, ('diff', 'previsto'), 'BurgersInv', elapsed, Exact = Exact_sol.T)
+    #plot_aux(U_pred.T, x_sol, t_sol, ('diff', 'previsto'), 'BurgersInv', elapsed, Exact = Exact_sol.T)
 
-    plt.clf()
+    #plt.clf()
 
 
     print('Terminado')

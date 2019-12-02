@@ -5,7 +5,7 @@
 #sys.path.append('./aux/')
 import os
 
-def Runner(models, optimizer, epochs, lr):
+def Runner(models, optimizer, epochs, lr, layers = []):
 
     for i in models:
         NonDefaultOpt = 0
@@ -42,6 +42,11 @@ def Runner(models, optimizer, epochs, lr):
             from BurgersInviscido import NN_BurgersInv_Adam as NN
             print('Rodando o modelo {}'.format(i))
             NonDefaultOpt = 1
+        elif i == 'DeepPhysics':
+            os.chdir('./DeepPhysics/')
+            import Deep_Burgers as NN
+            print('Rodando o modelo {}'.format(i))
+            NonDefaultOpt = 2
         else:
             print('O modelo {} não está disponível, selecione outro modelo'.format(i))
             continue
@@ -49,14 +54,18 @@ def Runner(models, optimizer, epochs, lr):
         if NonDefaultOpt == 1:
             for i in epochs:
                 NN.RunNN(Epochs = i, Optimizer = optimizer, lr = lr)
+        elif NonDefaultOpt == 2:
+            for i in layers:
+                NN.RunNN(i)
         else:
             NN.RunNN()
 
 if __name__ == "__main__":
 
-    models = ['Advec']
+    models = ['DeepPhysics']
     optimizer = 'Adam'
     epochs = [10]
     lr = 0.0014
+    layers = [[3,100,100,100,1], [3,100,100,100,100,1],[3,200,200,200,200,1], [3,200,200,200,200,200,1], [3,300,300,300,300,1], [3,300,300,300,300,300,1]]
 
-    Runner(models, optimizer, epochs, lr)
+    Runner(models, optimizer, epochs, lr, layers)

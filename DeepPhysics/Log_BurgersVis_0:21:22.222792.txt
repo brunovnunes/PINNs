@@ -1,0 +1,9 @@
+Tempos de treinamento (Formato hh:mm:ss)
+Tempo total de treinamento: 0:21:22.222792
+ 
+Treinamento da idn U: 0:02:01.087294
+Treinamento da idn F: 0:18:22.547326
+Previsão da idn: 0:00:00.733789
+Treinamento da solução: 0:00:57.854383
+Previsão da solução: 0:00:01.105154
+Utilizando a soft_sign e a Seno

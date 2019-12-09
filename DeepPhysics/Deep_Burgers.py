@@ -16,8 +16,8 @@ from datetime import timedelta, datetime
 from aux import plot_aux, namer
 from notify import send_start_message, send_end_message
 
-#np.random.seed(1234)
-#tf.set_random_seed(1234)
+np.random.seed(1234)
+tf.set_random_seed(1234)
 
 
 ###############################################################################
@@ -173,8 +173,8 @@ class DeepHPM:
         u_x = tf.gradients(u, x)[0]
         u_xx = tf.gradients(u_x, x)[0]
         
-        terms = tf.concat([u,u_x,u_xx],1)
-
+        #terms = tf.concat([u,u_x,u_xx],1)
+        terms = tf.concat([u,u_x],1)
         
         f = u_t - self.net_pde(terms)
         
@@ -320,7 +320,8 @@ class DeepHPM:
         u_x = tf.gradients(u, x)[0]
         u_xx = tf.gradients(u_x, x)[0]
         
-        terms = tf.concat([u,u_x,u_xx],1)
+        #terms = tf.concat([u,u_x,u_xx],1)
+        terms = tf.concat([u,u_x],1)
         
         f = u_t - self.net_pde(terms)
         
@@ -528,7 +529,8 @@ def RunNN(pde_layers):
     
     np.savetxt('./Data/NN_Export/{}.txt'.format(Predito), U_pred)
     np.savetxt('./Data/NN_Export/{}.txt'.format(Exato), Exact_sol)
-    
+    #import ipdb
+    #i5pdb.set_trace()
     with open('Log_BurgersVis_{}.txt'.format(elapsed), 'w+') as f:
         T_tot = elapsed
         T_idn_u = str(timedelta(seconds = (t_idn_u_train - t_init)))
@@ -544,13 +546,13 @@ def RunNN(pde_layers):
                 'Previsão da idn: ' + T_predict_1 + '\n' +
                 'Treinamento da solução: ' + T_sol + '\n' +
                 'Previsão da solução: ' + T_sol_pred + '\n'+
-                'Utilizando a soft_sign e a Seno')
-    
-    
+                'Utilizando a soft_sign' + '\n \n')
+        f.write('Erro final de u_idn: {0} \n \
+Erro final de u: {1} \n \
+Erro final do identifier : {2}'.format(error_u_idn, error_u, error_u_identifier))
     ######################################################################
     ############################# Plotting ###############################
     ######################################################################    
-
     fig, ax = newfig(1.0, 0.6)
     ax.axis('off')
     
@@ -589,7 +591,7 @@ def RunNN(pde_layers):
     line = np.linspace(lb_sol[1], ub_sol[1], 2)[:,None]
     ax.plot(t_idn[index]*np.ones((2,1)), line, 'w-', linewidth = 1)
     
-    savefig('./Figures/Soft_BurgersInv{}_layers{}'.format(elapsed, pde_layers))
+    savefig('./Figures/U_xSoft_BurgersInv{}_layers{}'.format(elapsed, pde_layers))
 
     fig, ax = newfig(1.0, 1.1)
     ax.axis('off')

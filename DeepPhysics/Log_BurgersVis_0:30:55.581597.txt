@@ -1,0 +1,13 @@
+Tempos de treinamento (Formato hh:mm:ss)
+Tempo total de treinamento: 0:30:55.581597
+ 
+Treinamento da idn U: 0:02:12.814522
+Treinamento da idn F: 0:00:32.491223
+Previsão da idn: 0:00:00.403856
+Treinamento da solução: 0:28:09.871996
+Previsão da solução: 0:00:00.536577
+Utilizando a soft_sign
+ 
+Erro final de u_idn: 0.47410233783716754 
+ Erro final de u: 0.45359410489393615 
+ Erro final do identifier : 0.000798515092636834

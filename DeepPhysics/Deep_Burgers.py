@@ -173,8 +173,8 @@ class DeepHPM:
         u_x = tf.gradients(u, x)[0]
         u_xx = tf.gradients(u_x, x)[0]
         
-        #terms = tf.concat([u,u_x,u_xx],1)
-        terms = tf.concat([u,u_x],1)
+        terms = tf.concat([u,u_x,u_xx],1)
+        #terms = tf.concat([u,u_x],1)
         
         f = u_t - self.net_pde(terms)
         
@@ -320,8 +320,8 @@ class DeepHPM:
         u_x = tf.gradients(u, x)[0]
         u_xx = tf.gradients(u_x, x)[0]
         
-        #terms = tf.concat([u,u_x,u_xx],1)
-        terms = tf.concat([u,u_x],1)
+        terms = tf.concat([u,u_x,u_xx],1)
+        #terms = tf.concat([u,u_x],1)
         
         f = u_t - self.net_pde(terms)
         
@@ -367,8 +367,8 @@ class DeepHPM:
 ################################ Main Function ################################
 ###############################################################################
 
-#if __name__ == "__main__": 
-def RunNN(pde_layers):
+if __name__ == "__main__": 
+#def RunNN(pde_layers):
 
     name = str(os.path.basename(__file__))
     name = name.replace('_','\_')
@@ -388,14 +388,15 @@ def RunNN(pde_layers):
     
     ### Load Data ###
     
-    data_idn = np.loadtxt('./Data/Sol_BurgersInv.txt')
-    data_idn_t = np.loadtxt('./Data/Sol_BurgersInv_T.txt')
-    data_idn_x = np.loadtxt('./Data/Sol_BurgersInv_X.txt')
+    data_idn = np.loadtxt('./Data/Sol_BurgersVis2.txt')
+    data_idn_t = np.loadtxt('./Data/Sol_BurgersVis2_T.txt')
+    data_idn_x = np.loadtxt('./Data/Sol_BurgersVis2_X.txt')
 
     t_idn = data_idn_t.flatten()[:,None]
     x_idn = data_idn_x.flatten()[:,None]
-    Exact_idn = data_idn[:, 5:].T
-    
+    #Exact_idn = data_idn[:, 5:].T
+    Exact_idn = data_idn[:, :]#.T    
+
     T_idn, X_idn = np.meshgrid(t_idn,x_idn)
 
     keep = 2/5
@@ -411,13 +412,14 @@ def RunNN(pde_layers):
     
     #
     
-    data_sol = np.loadtxt('./Data/Sol_BurgersInv.txt')
-    data_sol_t = np.loadtxt('./Data/Sol_BurgersInv_T.txt')
-    data_sol_x = np.loadtxt('./Data/Sol_BurgersInv_X.txt')
+    data_sol = np.loadtxt('./Data/Sol_BurgersVis2.txt')
+    data_sol_t = np.loadtxt('./Data/Sol_BurgersVis2_T.txt')
+    data_sol_x = np.loadtxt('./Data/Sol_BurgersVis2_X.txt')
 
     t_sol = data_sol_t.flatten()[:,None]
     x_sol = data_sol_x.flatten()[:,None]
-    Exact_sol = data_sol[:, 5:].T
+    #Exact_sol = data_sol[:, 5:].T
+    Exact_sol = data_sol[:, :]#.T
 
     sample1 = int(Exact_sol[:,1].size*0.25)
     sample2 = int(Exact_sol[:,1].size*0.50)
@@ -460,7 +462,7 @@ def RunNN(pde_layers):
         
     # Layers
     u_layers = [2, 50, 50, 50, 50, 1]
-    #pde_layers = [3, 100, 100, 1]
+    pde_layers = [3, 100, 100, 1]
     
     layers = [2, 50, 50, 50, 50, 1]
     
@@ -524,8 +526,8 @@ def RunNN(pde_layers):
     
     elapsed = str(timedelta(seconds = (t_sol_train - t_init)))
 
-    Predito = namer('DadosPreditos', 'BurgersInv', elapsed)
-    Exato = namer('DadosExatos', 'BurgersInv', elapsed)
+    Predito = namer('DadosPreditos', 'BurgersVis', elapsed)
+    Exato = namer('DadosExatos', 'BurgersVis', elapsed)
     
     np.savetxt('./Data/NN_Export/{}.txt'.format(Predito), U_pred)
     np.savetxt('./Data/NN_Export/{}.txt'.format(Exato), Exact_sol)
@@ -591,7 +593,7 @@ Erro final do identifier : {2}'.format(error_u_idn, error_u, error_u_identifier)
     line = np.linspace(lb_sol[1], ub_sol[1], 2)[:,None]
     ax.plot(t_idn[index]*np.ones((2,1)), line, 'w-', linewidth = 1)
     
-    savefig('./Figures/U_xSoft_BurgersInv{}_layers{}'.format(elapsed, pde_layers))
+    savefig('./Figures/Soft_BurgersVis{}_layers{}'.format(elapsed, pde_layers))
 
     fig, ax = newfig(1.0, 1.1)
     ax.axis('off')

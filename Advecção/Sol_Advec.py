@@ -65,7 +65,7 @@ class Advec:
 
         ## -- Condições iniciais -- ##
         
-        state.q[0,:] = exp(-((xc-5)/2)**2)
+        state.q[0,:] = exp(-((xc))**2)
         #state.q[0,:] = exp(-0.5*(xc/0.1)**2) 
         #state.q[0,:] = -sin(pi*xc)
         #state.q[0,xc<=1] = xc[xc<=1]

@@ -174,7 +174,6 @@ class DeepHPM:
         u_xx = tf.gradients(u_x, x)[0]
         
         terms = tf.concat([u,u_x,u_xx],1)
-        #terms = tf.concat([u,u_x],1)
         
         f = u_t - self.net_pde(terms)
         
@@ -285,11 +284,8 @@ class DeepHPM:
         
         # loss for Solution
         self.sol_loss = tf.reduce_sum(tf.square(self.u0_tf - self.u0_pred)) + \
-                        tf.reduce_sum(tf.square(self.u_lb_pred - self.u_ub_pred)) + \
-                        tf.reduce_sum(tf.square(self.u_x_lb_pred - self.u_x_ub_pred)) + \
-                        tf.reduce_sum(tf.square(self.sol_f_pred)) 
-                        #tf.reduce_sum(tf.square(self.u_lb_pred)) +\
-                        #tf.reduce_sum(tf.square(self.u_ub_pred))
+                        tf.reduce_sum(tf.square(self.sol_f_pred)) + \
+                        tf.reduce_sum(tf.square(self.u_lb_pred))
 
         # Optimizer for Solution
         self.sol_optimizer = tf.contrib.opt.ScipyOptimizerInterface(self.sol_loss,
@@ -374,11 +370,11 @@ if __name__ == "__main__":
     name = name.replace('_','\_')
 
     # Doman bounds
-    lb_idn = np.array([0.0, -1.0])
-    ub_idn = np.array([1.0, 1.0])
+    lb_idn = np.array([0.0, 0.0])
+    ub_idn = np.array([10.0, 10.0])
     
-    lb_sol = np.array([0.0, -1.0])
-    ub_sol = np.array([1.0, 1.0])
+    lb_sol = np.array([0.0, 0.0])
+    ub_sol = np.array([10.0, 10.0])
     
     ## Gaussiana Estreita ##
     #lb_idn = np.array([0.0, -1.0])
@@ -389,9 +385,9 @@ if __name__ == "__main__":
     
     ### Load Data ###
     
-    data_idn = np.loadtxt('./Data/Antigos/Sol_Advec.txt')
-    data_idn_t = np.loadtxt('./Data/Antigos/Sol_Advec_T.txt')
-    data_idn_x = np.loadtxt('./Data/Antigos/Sol_Advec_X.txt')
+    data_idn = np.loadtxt('./Data/Sol_Advec.txt')
+    data_idn_t = np.loadtxt('./Data/Sol_Advec_T.txt')
+    data_idn_x = np.loadtxt('./Data/Sol_Advec_X.txt')
 
     t_idn = data_idn_t.flatten()[:,None]
     x_idn = data_idn_x.flatten()[:,None]
@@ -399,8 +395,8 @@ if __name__ == "__main__":
     
     T_idn, X_idn = np.meshgrid(t_idn,x_idn)
 
-    keep = 2/3
-    #keep = 2/5
+    #keep = 2/3
+    keep = 1/5
     index = int(keep*t_idn.shape[0])
     T_idn = T_idn[:,0:index]
     X_idn = X_idn[:,0:index]
@@ -413,9 +409,9 @@ if __name__ == "__main__":
     
     #
     
-    data_sol = np.loadtxt('./Data/Antigos/Sol_Advec.txt')
-    data_sol_t = np.loadtxt('./Data/Antigos/Sol_Advec_T.txt')
-    data_sol_x = np.loadtxt('./Data/Antigos/Sol_Advec_X.txt')
+    data_sol = np.loadtxt('./Data/Sol_Advec.txt')
+    data_sol_t = np.loadtxt('./Data/Sol_Advec_T.txt')
+    data_sol_x = np.loadtxt('./Data/Sol_Advec_X.txt')
 
     t_sol = data_sol_t.flatten()[:,None]
     x_sol = data_sol_x.flatten()[:,None]
@@ -596,7 +592,7 @@ Erro final do identifier : {2}'.format(error_u_idn, error_u, error_u_identifier)
     line = np.linspace(lb_sol[1], ub_sol[1], 2)[:,None]
     ax.plot(t_idn[index]*np.ones((2,1)), line, 'w-', linewidth = 1)
     
-    savefig('./Figures/tanh_Advec{}_layers{}'.format(elapsed, pde_layers))
+    savefig('./Figures/Advec_tanh{}_layers{}'.format(elapsed, pde_layers))
 
     fig, ax = newfig(1.0, 1.1)
     ax.axis('off')

@@ -363,8 +363,8 @@ class DeepHPM:
 ################################ Main Function ################################
 ###############################################################################
 
-if __name__ == "__main__": 
-#def RunNN(pde_layers):
+#if __name__ == "__main__": 
+def RunNN(pde_layers):
 
     name = str(os.path.basename(__file__))
     name = name.replace('_','\_')
@@ -395,8 +395,8 @@ if __name__ == "__main__":
     
     T_idn, X_idn = np.meshgrid(t_idn,x_idn)
 
-    #keep = 2/3
-    keep = 1/5
+    keep = 2/3
+    #keep = 1/5
     index = int(keep*t_idn.shape[0])
     T_idn = T_idn[:,0:index]
     X_idn = X_idn[:,0:index]
@@ -438,8 +438,7 @@ if __name__ == "__main__":
     t_train = t_idn_star[idx,:]
     x_train = x_idn_star[idx,:]
     u_train = u_idn_star[idx,:]
-    #import ipdb
-    #ipdb.set_trace()
+    
 
     noise = 0.00
     u_train = u_train + noise*np.std(u_train)*np.random.randn(u_train.shape[0], u_train.shape[1])
@@ -460,7 +459,7 @@ if __name__ == "__main__":
         
     # Layers
     u_layers = [2, 50, 50, 50, 50, 1]
-    pde_layers = [3, 100, 100, 1] #####################
+    #pde_layers = [3, 100, 100, 1] #####################
     
     layers = [2, 50, 50, 50, 50, 1]
     

@@ -137,21 +137,20 @@ class PhysicsInformedNN:
                
         return u_star, f_star
     
-#if __name__ == "__main__": 
-def RunNN():
+if __name__ == "__main__": 
+#def RunNN():
     
-    nu = 0.01/np.pi
+    #nu = 0.01/np.pi
+    nu = 0.1
     noise = 0.0        
 
     N_u = 100
     N_f = 10000
     layers = [2, 20, 20, 20, 20, 20, 20, 20, 20, 1]
     
-    #data = np.loadtxt('./Data/Sol_BurgersVis_nu0.003183098861837907_nel100x256_hermite400.txt')
-    
-    t = np.loadtxt('./Data/tempo.txt').flatten()[:,None]
-    x = np.loadtxt('./Data/eixo.txt').flatten()[:,None]
-    Exact = np.loadtxt('./Data/Sol_BurgersVis_nu0.003183098861837907_nel100x256_hermite400.txt').T
+    t = np.loadtxt('./Data/Sol_BurgersVis_T.txt').flatten()[:,None]
+    x = np.loadtxt('./Data/Sol_BurgersVis_X.txt').flatten()[:,None]
+    Exact = np.loadtxt('./Data/Sol_BurgersVis.txt').T
     
 
     sample1 = int(Exact[:,1].size*0.25)
@@ -248,18 +247,16 @@ def RunNN():
     ax.set_xlabel('$x$')
     ax.set_ylabel('$u(t,x)$')    
     ax.set_title('$t = 0.25$', fontsize = 10)
-    ax.axis('square')
-    ax.set_xlim([-1.1,1.1])
-    ax.set_ylim([-1.1,1.1])
+    ax.set_ylim(-1.1,1.1)
+    ax.axes.set_aspect(10)
     
     ax = plt.subplot(gs1[0, 1])
     ax.plot(x,Exact[sample2,:], 'b-', linewidth = 2, label = 'Exato')       
     ax.plot(x,U_pred[sample2,:], 'r--', linewidth = 2, label = 'Predito')
     ax.set_xlabel('$x$')
     ax.set_ylabel('$u(t,x)$')
-    ax.axis('square')
-    ax.set_xlim([-1.1,1.1])
-    ax.set_ylim([-1.1,1.1])
+    ax.set_ylim(-1.1,1.1)
+    ax.axes.set_aspect(10)
     ax.set_title('$t = 0.50$', fontsize = 10)
     ax.legend(loc='upper center', bbox_to_anchor=(0.5, -0.35), ncol=5, frameon=False)
     
@@ -268,9 +265,8 @@ def RunNN():
     ax.plot(x,U_pred[sample3,:], 'r--', linewidth = 2, label = 'Predito')
     ax.set_xlabel('$x$')
     ax.set_ylabel('$u(t,x)$')
-    ax.axis('square')
-    ax.set_xlim([-1.1,1.1])
-    ax.set_ylim([-1.1,1.1])    
+    ax.set_ylim(-1.1,1.1)
+    ax.axes.set_aspect(10)    
     ax.set_title('$t = 0.75$', fontsize = 10)
     
     Name = namer('PlotMaziar', 'BurgersVis', elapsed)

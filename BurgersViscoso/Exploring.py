@@ -7,8 +7,8 @@ import matplotlib.pyplot as plt
 Explore = input('Qual o tempo de treinamento da NN a ser analisada? ')
 Explore = float(Explore) 
 
-U_pred = loadtxt('./Data/NN_Export/NN_treino({:.1f})_BurgersVis_DadosPreditos.txt'.format(Explore))
-Exact  = loadtxt('./Data/NN_Export/NN_treino({:.1f})_BurgersVis_DadosExatos.txt'.format(Explore))
+U_pred = loadtxt('./Data/NN_Export/NN_treino({:})_BurgersVis_DadosPreditos.txt'.format(Explore))
+Exact  = loadtxt('./Data/NN_Export/NN_treino({:})_BurgersVis_DadosExatos.txt'.format(Explore))
 
 eixoX = loadtxt('./Data/eixo.txt')
 eixoT = loadtxt('./Data/tempo.txt')

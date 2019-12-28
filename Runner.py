@@ -44,7 +44,7 @@ def Runner(models, optimizer, epochs, lr, layers = []):
             NonDefaultOpt = 1
         elif i == 'DeepPhysics':
             os.chdir('./DeepPhysics/')
-            import Deep_Advec as NN
+            import Deep_BurgersVis as NN
             print('Rodando o modelo {}'.format(i))
             NonDefaultOpt = 2
         else:
@@ -66,9 +66,9 @@ if __name__ == "__main__":
     optimizer = 'Adam'
     epochs = [10]
     lr = 0.0014
-    layers = [[3, 5, 5, 5,1], [3, 5, 5, 5, 5,1], [3, 5, 5, 5, 5, 5,1],
-              [3,10,10,10,1], [3,10,10,10,10,1], [3,10,10,10,10,10,1],
-              [3,15,15,15,1], [3,15,15,15,15,1], [3,15,15,15,15,15,1],
-              [3,20,20,20,1], [3,20,20,20,20,1], [3,20,20,20,20,20,1]]
+    layers = [[3, 50, 50, 50,1], [3, 50, 50, 50, 50,1], [3, 50, 50, 50, 50, 50,1],
+              [3,100,100,100,1], [3,100,100,100,100,1], [3,100,100,100,100,100,1],
+              [3,150,150,150,1], [3,150,150,150,150,1], [3,150,150,150,150,150,1],
+              [3,200,200,200,1], [3,200,200,200,200,1], [3,200,200,200,200,200,1]]
 
     Runner(models, optimizer, epochs, lr, layers)

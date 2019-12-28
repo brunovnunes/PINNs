@@ -140,18 +140,16 @@ class PhysicsInformedNN:
 if __name__ == "__main__": 
 #def RunNN():
     
-    nu = 0.01/np.pi
+    nu = 0.1
     noise = 0.0        
 
     N_u = 100
     N_f = 10000
     layers = [2, 20, 20, 20, 20, 20, 20, 20, 20, 1]
     
-    #data = np.loadtxt('./Data/Sol_BurgersVis_nu0.003183098861837907_nel100x256_hermite400.txt')
-    
-    t = np.loadtxt('./Data/tempo.txt').flatten()[:,None]
-    x = np.loadtxt('./Data/eixo.txt').flatten()[:,None]
-    Exact = np.loadtxt('./Data/Sol_BurgersVis_nu0.003183098861837907_nel100x256_hermite400.txt').T
+    t = np.loadtxt('./Data/Sol_BurgersVis_T.txt').flatten()[:,None]
+    x = np.loadtxt('./Data/Sol_BurgersVis_X.txt').flatten()[:,None]
+    Exact = np.loadtxt('./Data/Sol_BurgersVis.txt').T
     
 
     sample1 = int(Exact[:,1].size*0.25)
@@ -169,15 +167,15 @@ if __name__ == "__main__":
         
     xx1 = np.hstack((X[0:1,:].T, T[0:1,:].T))
     uu1 = Exact[0:1,:].T
-    xx2 = np.hstack((X[:50,0:1], T[:50,0:1]))
-    uu2 = Exact[:50,0:1]
-    xx3 = np.hstack((X[:50,-1:], T[:50,-1:]))
-    uu3 = Exact[:50,-1:]
+    #xx2 = np.hstack((X[:50,0:1], T[:50,0:1]))
+    #uu2 = Exact[:50,0:1]
+    #xx3 = np.hstack((X[:50,-1:], T[:50,-1:]))
+    #uu3 = Exact[:50,-1:]
     
-    X_u_train = np.vstack([xx1, xx2, xx3])
+    X_u_train = np.vstack([xx1])#, xx2, xx3])
     X_f_train = lb + (ub-lb)*lhs(2, N_f)
     X_f_train = np.vstack((X_f_train, X_u_train))
-    u_train = np.vstack([uu1, uu2, uu3])
+    u_train = np.vstack([uu1])#, uu2, uu3])
     
     idx = np.random.choice(X_u_train.shape[0], N_u, replace=False)
     X_u_train = X_u_train[idx, :]
@@ -229,54 +227,30 @@ if __name__ == "__main__":
     ax.plot(X_u_train[:,1], X_u_train[:,0], 'kx', label = 'Data (%d pontos)' % (u_train.shape[0]), markersize = 4, clip_on = False)
     
     line = np.linspace(x.min(), x.max(), 2)[:,None]
-    ax.plot(t[sample1]*np.ones((2,1)), line, 'w-', linewidth = 1)
-    ax.plot(t[sample2]*np.ones((2,1)), line, 'w-', linewidth = 1)
-    ax.plot(t[sample3]*np.ones((2,1)), line, 'w-', linewidth = 1)    
+    #ax.plot(t[sample1]*np.ones((2,1)), line, 'w-', linewidth = 1)
+    #ax.plot(t[sample2]*np.ones((2,1)), line, 'w-', linewidth = 1)
+    #ax.plot(t[sample3]*np.ones((2,1)), line, 'w-', linewidth = 1)    
     
     ax.set_xlabel('$t$')
     ax.set_ylabel('$x$')
     ax.legend(frameon=False, loc = 'best')
     ax.set_title('$u(t,x)$', fontsize = 10)
     
-    ####### Row 1: u(t,x) slices ##################    
-    gs1 = gridspec.GridSpec(1, 3)
-    gs1.update(top=1-1/3, bottom=0, left=0.1, right=0.9, wspace=0.5)
-    
-    ax = plt.subplot(gs1[0, 0])
-    ax.plot(x,Exact[sample1,:], 'b-', linewidth = 2, label = 'Exato')       
-    ax.plot(x,U_pred[sample1,:], 'r--', linewidth = 2, label = 'Predito')
-    ax.set_xlabel('$x$')
-    ax.set_ylabel('$u(t,x)$')    
-    ax.set_title('$t = 0.25$', fontsize = 10)
-    ax.axis('square')
-    ax.set_xlim([-1.1,1.1])
-    ax.set_ylim([-1.1,1.1])
-    
-    ax = plt.subplot(gs1[0, 1])
-    ax.plot(x,Exact[sample2,:], 'b-', linewidth = 2, label = 'Exato')       
-    ax.plot(x,U_pred[sample2,:], 'r--', linewidth = 2, label = 'Predito')
-    ax.set_xlabel('$x$')
-    ax.set_ylabel('$u(t,x)$')
-    ax.axis('square')
-    ax.set_xlim([-1.1,1.1])
-    ax.set_ylim([-1.1,1.1])
-    ax.set_title('$t = 0.50$', fontsize = 10)
-    ax.legend(loc='upper center', bbox_to_anchor=(0.5, -0.35), ncol=5, frameon=False)
-    
-    ax = plt.subplot(gs1[0, 2])
-    ax.plot(x,Exact[sample3,:], 'b-', linewidth = 2, label = 'Exato')       
-    ax.plot(x,U_pred[sample3,:], 'r--', linewidth = 2, label = 'Predito')
-    ax.set_xlabel('$x$')
-    ax.set_ylabel('$u(t,x)$')
-    ax.axis('square')
-    ax.set_xlim([-1.1,1.1])
-    ax.set_ylim([-1.1,1.1])    
-    ax.set_title('$t = 0.75$', fontsize = 10)
+    gs = gridspec.GridSpec(1,2)
+    gs.update(top=1-1/3-1/5, bottom=0, left=0.1, right=0.9, wspace=0.5)
+    ax = plt.subplot(gs[:,:])
+    Abs_Diff = abs(Exact - U_pred)
+    h = ax.imshow(Abs_Diff.T, interpolation='nearest', cmap='seismic', extent = [t.min(), t.max(), x.min(), x.max()], origin='lower', aspect='auto')
+    divider = make_axes_locatable(ax)
+    cax = divider.append_axes("right", size="5%", pad=0.05)
+
+    fig.colorbar(h, cax = cax)
+    ax.set_title('Diferença absoluta', fontsize = 10)
     
     Name = namer('PlotMaziar', 'BurgersVis', elapsed)
     savefig('./Figures/{}'.format(Name))  
 
-    plot_aux(U_pred, x, t, ('diff', 'previsto', 'instantes'), 'BurgersVis', elapsed, Exact = Exact)
+    #plot_aux(U_pred, x, t, ('diff', 'previsto', 'instantes'), 'BurgersVis', elapsed, Exact = Exact)
 
     print('Terminado')
 

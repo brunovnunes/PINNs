@@ -8,23 +8,22 @@ from mpl_toolkits.axes_grid1 import make_axes_locatable
 from plotting import newfig, savefig
 
 
-elapsed = input('Tempo da Rede neural: ')
+elapsed = '0:14:15.663998' #input('Tempo da Rede neural: ')
 
-
-x0 = 0
-xf = 10
+x0 = -8
+xf = 8
 t0 = 0 
 tf = 10
 
-Exact = np.loadtxt('./Data/NN_Export/NN_treino({})_Advec_DadosExatos.txt'.format(elapsed))
-Exact_sol = Exact#[:,5:]
-U_pred =  np.loadtxt('./Data/NN_Export/NN_treino({})_Advec_DadosPreditos.txt'.format(elapsed))
+Exact = np.loadtxt('./Data/NN_Export/NN_treino({})_BurgersVis_DadosExatos.txt'.format(elapsed))
+Exact_sol = Exact
+U_pred =  np.loadtxt('./Data/NN_Export/NN_treino({})_BurgersVis_DadosPreditos.txt'.format(elapsed))
 
-data_idn_t = np.loadtxt('./Data/Sol_Advec_T.txt')
+data_idn_t = np.loadtxt('./Data/Sol_BurgersVis_T.txt')
 
 t_idn = data_idn_t.flatten()[:,None]
 
-keep = 1/5
+keep = 2/3
 index = int(keep*t_idn.shape[0])
 
 points = len(Exact_sol[:,1])

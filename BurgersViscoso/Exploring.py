@@ -10,8 +10,8 @@ Explore = float(Explore)
 U_pred = loadtxt('./Data/NN_Export/NN_treino({:})_BurgersVis_DadosPreditos.txt'.format(Explore))
 Exact  = loadtxt('./Data/NN_Export/NN_treino({:})_BurgersVis_DadosExatos.txt'.format(Explore))
 
-eixoX = loadtxt('./Data/eixo.txt')
-eixoT = loadtxt('./Data/tempo.txt')
+eixoX = loadtxt('./Data/Sol_BurgersVis_X.txt')
+eixoT = loadtxt('./Data/Sol_BurgersVis_T.txt')
 
 
 Abs_Diff = abs(Exact - U_pred)

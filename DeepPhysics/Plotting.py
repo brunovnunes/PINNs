@@ -8,7 +8,7 @@ from mpl_toolkits.axes_grid1 import make_axes_locatable
 from plotting import newfig, savefig
 
 
-elapsed = '0:14:15.663998' #input('Tempo da Rede neural: ')
+elapsed = '0:22:47.903751' #input('Tempo da Rede neural: ')
 
 x0 = -8
 xf = 8

@@ -57,7 +57,7 @@ def neural_net(X, weights, biases):
     for l in range(0,num_layers-2):
         W = weights[l]
         b = biases[l]
-        H = tf.tanh(tf.add(tf.matmul(H, W), b))
+        H = soft_sign(tf.add(tf.matmul(H, W), b))
     W = weights[-1]
     b = biases[-1]
     Y = tf.add(tf.matmul(H, W), b)
@@ -363,8 +363,8 @@ class DeepHPM:
 ################################ Main Function ################################
 ###############################################################################
 
-#if __name__ == "__main__": 
-def RunNN(pde_layers):
+if __name__ == "__main__": 
+#def RunNN(pde_layers):
 
     name = str(os.path.basename(__file__))
     name = name.replace('_','\_')
@@ -458,7 +458,7 @@ def RunNN(pde_layers):
         
     # Layers
     u_layers = [2, 50, 50, 50, 50, 1]
-    #pde_layers = [3, 100, 100, 1]
+    pde_layers = [3, 50, 50, 50, 1]
     
     layers = [2, 50, 50, 50, 50, 1]
     
@@ -595,7 +595,7 @@ def RunNN(pde_layers):
     line = np.linspace(lb_sol[1], ub_sol[1], 2)[:,None]
     ax.plot(t_idn[index]*np.ones((2,1)), line, 'w-', linewidth = 1)
     
-    savefig('./Figures/Burgers_Layers/BurgersVis{}_layers{}'.format(elapsed, pde_layers))
+    savefig('./Figures/SOFTBurgersVis{}_layers{}'.format(elapsed, pde_layers))
 
     fig, ax = newfig(1.0, 1.1)
     ax.axis('off')

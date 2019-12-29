@@ -58,7 +58,7 @@ class PhysicsInformedNN:
         self.f_pred = self.net_f(self.x_f_tf, self.t_f_tf)         
         
         self.loss = tf.reduce_mean(tf.square(self.u_tf - self.u_pred)) + \
-                    tf.reduce_mean(tf.square(tf.square(self.f_pred)))
+                    tf.reduce_mean(5*tf.square(self.f_pred))
                
                 
         self.optimizer = tf.contrib.opt.ScipyOptimizerInterface(self.loss, 
@@ -67,7 +67,7 @@ class PhysicsInformedNN:
                                                                            'maxfun': 50000,
                                                                            'maxcor': 50,
                                                                            'maxls': 50,
-                                                                           'ftol' : 1.0 * np.finfo(float).eps,
+                                                                           'ftol' : 0.01 * np.finfo(float).eps,
                                                                            'disp': True})
         
         init = tf.global_variables_initializer()
@@ -110,10 +110,10 @@ class PhysicsInformedNN:
     
     def net_f(self, x,t):
         u = self.net_u(x,t)
-        #u2 = tf.square(u) 
+        u2 = tf.square(u) 
         u_t = tf.gradients(u, t)[0]
-        u_x = tf.gradients(u**2, x)[0]
-        f = u_t + 0.5*u_x        
+        u_x = tf.gradients(u2, x)[0]
+        f = u_t + 0.5*u_x
         return f
     
     def callback(self, loss):
@@ -123,35 +123,35 @@ class PhysicsInformedNN:
         
         tf_dict = {self.x_u_tf: self.x_u, self.t_u_tf: self.t_u, self.u_tf: self.u,
                    self.x_f_tf: self.x_f, self.t_f_tf: self.t_f}
-                                                                                                                          
-        self.optimizer.minimize(self.sess, 
-                                feed_dict = tf_dict,         
-                                fetches = [self.loss], 
-                                loss_callback = self.callback)        
-                                    
-    
+
+        self.optimizer.minimize(self.sess,
+                                feed_dict = tf_dict,
+                                fetches = [self.loss],
+                                loss_callback = self.callback)
+
+
     def predict(self, X_star):
-                
+
         u_star = self.sess.run(self.u_pred, {self.x_u_tf: X_star[:,0:1], self.t_u_tf: X_star[:,1:2]})  
         f_star = self.sess.run(self.f_pred, {self.x_f_tf: X_star[:,0:1], self.t_f_tf: X_star[:,1:2]})
-               
+
         return u_star, f_star
-    
-#if __name__ == "__main__": 
-def RunNN():
-    nu = 0.01/np.pi
+
+if __name__ == "__main__": 
+#def RunNN():
+    nu = 100
     noise = 0.0
 
     N_u = 100
     N_f = 10000
     layers = [2, 20, 20, 20, 20, 20, 20, 20, 20, 1]
-    
+
     #data = np.loadtxt('./Data/Sol_BurgersVis_nu0.003183098861837907_nel100x256_hermite400.txt')
-    
-    t = np.loadtxt('./Data/tempo_tf1.txt').flatten()[:,None]
-    x = np.loadtxt('./Data/eixo[-1x1].txt').flatten()[:,None]
-    Exac = np.loadtxt('./Data/Sol_Bur_frames-100_time-1.txt')
-    
+
+    t = np.loadtxt('./Data/Sol_BurgersInv_T.txt').flatten()[:,None]
+    x = np.loadtxt('./Data/Sol_BurgersInv_X.txt').flatten()[:,None]
+    Exac = np.loadtxt('./Data/Sol_BurgersInv.txt')
+
     Exact = Exac[:, 5:]
 
     X, T = np.meshgrid(x,t)
@@ -161,39 +161,38 @@ def RunNN():
 
     # Doman bounds
     lb = X_star.min(0)
-    ub = X_star.max(0)    
-        
+    ub = X_star.max(0)
+
     xx1 = np.hstack((X[0:1,:].T, T[0:1,:].T))
     uu1 = Exact[0:1,:].T
     xx2 = np.hstack((X[:,0:1], T[:,0:1]))
     uu2 = Exact[:,0:1]
     xx3 = np.hstack((X[:,-1:], T[:,-1:]))
     uu3 = Exact[:,-1:]
-    
+
     X_u_train = np.vstack([xx1, xx2, xx3])
     X_f_train = lb + (ub-lb)*lhs(2, N_f)
     X_f_train = np.vstack((X_f_train, X_u_train))
     u_train = np.vstack([uu1, uu2, uu3])
-    
+
     idx = np.random.choice(X_u_train.shape[0], N_u, replace=False)
     X_u_train = X_u_train[idx, :]
     u_train = u_train[idx,:]
-        
-    model = PhysicsInformedNN(X_u_train, u_train, X_f_train, layers, lb, ub, nu)
-    
-    start_time = time.time()                
-    model.train()
-    elapsed = time.time() - start_time                
-    print('Training time: %.4f' % (elapsed))
-    
-    u_pred, f_pred = model.predict(X_star)
-            
-#    error_u = np.linalg.norm(u_star-u_pred,2)/np.linalg.norm(u_star,2)
-#    print('Error u: %e' % (error_u))                     
 
-    
+    model = PhysicsInformedNN(X_u_train, u_train, X_f_train, layers, lb, ub, nu)
+
+    start_time = time.time()
+    model.train()
+    elapsed = time.time() - start_time
+    print('Training time: %.4f' % (elapsed))
+
+    u_pred, f_pred = model.predict(X_star)
+
+#    error_u = np.linalg.norm(u_star-u_pred,2)/np.linalg.norm(u_star,2)
+#    print('Error u: %e' % (error_u))
+
     U_pred = griddata(X_star, u_pred.flatten(), (X, T), method='cubic')
-    
+
 
 #    Error = np.abs(Exact - U_pred)
 
@@ -281,10 +280,10 @@ def RunNN():
     ax.set_ylim([-1.1,1.1])    
     ax.set_title('$t = 0.75$', fontsize = 10)
     
-    Name = namer('PlotMaziar', 'BurgersInv', elapsed)
+    Name = namer('Relatório', 'BurgersInv', elapsed)
     savefig('./Figures/{}'.format(Name))  
 
-    plot_aux(U_pred, x, t, ('diff', 'previsto', 'instantes'), 'BurgersInv', elapsed, Exact = Exact)
+    #plot_aux(U_pred, x, t, ('diff', 'previsto', 'instantes'), 'BurgersInv', elapsed, Exact = Exact)
 
     print('Terminado')
 

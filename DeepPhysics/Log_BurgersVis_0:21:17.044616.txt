@@ -1,0 +1,2 @@
+Camadas escondidas; Neurônios; Erro; Tempo
+5; 200; 6.540013537961559; 0:21:17.044616

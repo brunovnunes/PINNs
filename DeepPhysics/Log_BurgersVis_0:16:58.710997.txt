@@ -1,2 +1,0 @@
-Camadas escondidas; Neurônios; Erro; Tempo
-{}; {}; {}; {}

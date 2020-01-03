@@ -1,3 +1,48 @@
-Aqui temos a biblioteca contendo todos os problemas resolvidos pelas Pinn's. Em cada pasta há os programas que geram as soluções (solvers) bem como duas categorias de redes neurais(NN), as baseadas no optimizador L-BFGS-B e as que permitem alternar entre os diferentes optimizadores disponíveis na biblioteca TensorFlow.
+Repositório contendo os códigos utilizados durante a iniciação científica FAPESP Processo: 2019/04018-8
 
-Para rodar simulações com todos os problemas disponíveis basta executar o arquivo Runner.py, onde já instruções para o treinamento automático.
+Bolsista: Bruno Augusto Veloso Nunes Silva
+Orientador: Renato Fernandes Cantão
+
+O problema que buscamos analisar pode ser enunciado como:
+
+Dado um conjunto de dados que descrevam um fenômeno que se comporte segundo uma
+equação diferencial parcial do tipo
+
+u_t = \mathcal{N}(t, x, u, u_x, u_{xx},...),
+
+onde u(t,x) é a solução desta equação e \mathcal{N} é um operador que pode
+depender de t, x, u ou das derivadas de u, buscamos determinar um modo de
+utilizar uma rede neural para reproduzir o comportamento de \mathcal{N}
+__sem que se conheça a priori sua expressão matemática__, criando assim um
+metamodelo da EDP, utilizando apenas um número pequeno de amostras
+do fenômeno como dados de treinamento.
+
+
+Neste repositório temos as pastas de cada um dos problemas investigados, Burgers Viscoso, Burgers Invíscido e Advecção. Nas pastas separadas, estão os programas que geram as amostras de treinamento e os códigos das redes neurais com informações físicas (PINNs).
+
+Dentro da pasta DeepPhysics, temos as redes neurais voltadas para aproximar cada um dos modelos estudados.
+
+Na pasta aux, temos alguns programas que auxiliam na geração dos gráficos e na exportação dos dados.
+
+Na pasta Notebooks temos alguns notebooks jupyter usados para testes.
+
+Na pasta Resultados, pode ser vista uma discissão sobre as dificuldades enfrentadas em cada etapa deste trabalho.
+
+Na pasta Identifier temos outro tipo de PINN, que utiliza de alguns parâmetros para ajustar os modelos físicos.
+
+Em todas as pastas há uma pasta Figures, para onde são exportados os gráficos e uma pasta Data, onde estão os dados de treinamento e para onde são exportados os resultados numéricos das simulações. 
+
+O modo mais simples de rodar as simulações com os problemas disponíveis é executar o arquivo Runner.py, onde há instruções para o treinamento automático.
+
+
+Os programas aqui utilizados são baseados nos trabalhos de Raissi, Perdikaris e Karniadakis(2017a), Raissi, Perdikaris e Karniadakis(2017b) e Raissi(2018).
+
+
+Referências
+-----------
+
+RAISSI, M.; PERDIKARIS, P.; KARNIADAKIS, G. E. Physics informed deep learning (part i): Data-driven solutions of nonlinear partial differential equations. arXiv preprint arXiv:1711.10561, 2017.
+
+RAISSI, M.; PERDIKARIS, P.; KARNIADAKIS, G. E. Physics informed deep learning (part ii): Data-driven discovery of nonlinear partial differential equations. arXiv preprint arXiv:1711.10566, 2017.
+
+RAISSI, M. Deep hidden physics models: Deep learning of nonlinear partial differential equations. The Journal of Machine Learning Research, v. 19, n. 1, p. 932-955, 2018. 

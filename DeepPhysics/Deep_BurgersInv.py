@@ -367,8 +367,8 @@ class DeepHPM:
 ################################ Main Function ################################
 ###############################################################################
 
-if __name__ == "__main__": 
-#def RunNN(pde_layers):
+#if __name__ == "__main__": 
+def RunNN(pde_layers):
 
     name = str(os.path.basename(__file__))
     name = name.replace('_','\_')
